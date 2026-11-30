@@ -18,6 +18,7 @@ type MenuItem = {
   children?: MenuItem[];
 };
 
+// THE TECH GOSSIP RADAR MENU
 const radarMenu: MenuItem[] = [
   {
     label: "Commerce & Sales",
@@ -63,6 +64,7 @@ const radarMenu: MenuItem[] = [
   },
 ];
 
+// THE TECH GOSSIP INSIGHTS MENU
 const insightsMenu: MenuItem[] = [
   {
     label: "Advertising & Promotion",
@@ -120,6 +122,7 @@ const insightsMenu: MenuItem[] = [
   },
 ];
 
+// AI COMPASS MENU
 const aiMenu: MenuItem[] = [
   {
     label: "AI",
@@ -167,14 +170,16 @@ const aiMenu: MenuItem[] = [
   },
 ];
 
+// DROPDOWN ARROW
 const Chevron = ({ right = false }: { right?: boolean }) => (
   <svg
-    className={`w-4 h-4 transition-transform duration-300 ${
+    className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
       right ? "-rotate-90" : "group-hover:rotate-180"
     }`}
     fill="none"
     stroke="currentColor"
     viewBox="0 0 24 24"
+    aria-hidden="true"
   >
     <path
       strokeLinecap="round"
@@ -185,6 +190,7 @@ const Chevron = ({ right = false }: { right?: boolean }) => (
   </svg>
 );
 
+// RECURSIVE MENU ITEMS
 function MenuItems({
   items,
   pathname,
@@ -206,13 +212,14 @@ function MenuItems({
           >
             <Link
               href={item.href}
-              className={`flex items-center justify-between gap-3 px-4 py-3 rounded-lg text-[14px] font-medium transition-all duration-200 ${
+              className={`flex items-center justify-between gap-3 rounded-lg px-4 py-3 text-[14px] font-medium transition-all duration-200 ${
                 active
-                  ? "text-[#078B8D] bg-[#078B8D]/10"
-                  : "text-gray-800 hover:text-[#078B8D] hover:bg-[#078B8D]/10"
-              } hover:translate-x-1`}
+                  ? "bg-[#078B8D]/10 text-[#078B8D]"
+                  : "text-gray-800 hover:bg-[#078B8D]/10 hover:text-[#078B8D]"
+              }`}
             >
               <span>{item.label}</span>
+
               {item.children && (
                 <span className="text-gray-400">
                   <Chevron right />
@@ -221,8 +228,20 @@ function MenuItems({
             </Link>
 
             {item.children && (
-              <div className="absolute left-full top-0 pl-2 hidden group-hover/submenu:block z-[70]">
-                <div className="w-[310px] max-h-[75vh] overflow-y-auto bg-white rounded-xl shadow-2xl border border-gray-100 animate-dropdown">
+              <div
+                className="
+                  absolute left-full top-0 z-[70] pl-1
+                  invisible pointer-events-none opacity-0
+                  group-hover/submenu:visible
+                  group-hover/submenu:pointer-events-auto
+                  group-hover/submenu:opacity-100
+                  group-focus-within/submenu:visible
+                  group-focus-within/submenu:pointer-events-auto
+                  group-focus-within/submenu:opacity-100
+                  transition-opacity duration-150
+                "
+              >
+                <div className="w-[310px] max-h-[75vh] overflow-y-auto rounded-xl border border-gray-100 bg-white shadow-2xl">
                   <MenuItems
                     items={item.children}
                     pathname={pathname}
@@ -237,6 +256,7 @@ function MenuItems({
   );
 }
 
+// MAIN NAVIGATION DROPDOWN
 function MainDropdown({
   label,
   items,
@@ -249,9 +269,10 @@ function MainDropdown({
   pathname: string;
 }) {
   return (
-    <div className="relative group">
+    <div className="relative group/main">
       <button
         type="button"
+        aria-haspopup="true"
         className={`nav-link flex items-center gap-2 ${
           active ? "nav-link-active" : ""
         }`}
@@ -260,8 +281,20 @@ function MainDropdown({
         <Chevron />
       </button>
 
-      <div className="absolute left-0 top-full pt-3 hidden group-hover:block z-50">
-        <div className="w-[310px] max-h-[75vh] overflow-y-auto bg-white rounded-xl shadow-2xl border border-gray-100 animate-dropdown">
+      <div
+        className="
+          absolute left-0 top-full z-[60] pt-1
+          invisible pointer-events-none opacity-0
+          group-hover/main:visible
+          group-hover/main:pointer-events-auto
+          group-hover/main:opacity-100
+          group-focus-within/main:visible
+          group-focus-within/main:pointer-events-auto
+          group-focus-within/main:opacity-100
+          transition-opacity duration-150
+        "
+      >
+        <div className="w-[310px] rounded-xl border border-gray-100 bg-white shadow-2xl">
           <MenuItems items={items} pathname={pathname} />
         </div>
       </div>
@@ -269,6 +302,7 @@ function MainDropdown({
   );
 }
 
+// MAIN NAVBAR COMPONENT
 export default function Navbar() {
   const pathname = usePathname();
 
@@ -285,6 +319,7 @@ export default function Navbar() {
   const insightsActive = isMenuActive(insightsMenu);
   const aiActive = isMenuActive(aiMenu);
 
+  // SOCIAL MEDIA LINKS
   const socialLinks = [
     {
       label: "Facebook",
@@ -296,7 +331,8 @@ export default function Navbar() {
       label: "Instagram",
       href: "https://www.instagram.com/koinetmedia/",
       icon: <FaInstagram />,
-      style: "bg-gradient-to-br from-[#4F5BD5] via-[#D62976] to-[#FEDA75]",
+      style:
+        "bg-gradient-to-br from-[#4F5BD5] via-[#D62976] to-[#FEDA75]",
     },
     {
       label: "X",
@@ -316,7 +352,7 @@ export default function Navbar() {
     <>
       {/* LOGO AND SOCIAL SECTION */}
       <header className="bg-[#F8F8FC]">
-        <div className="max-w-7xl mx-auto px-6 h-[90px] flex items-center justify-between">
+        <div className="mx-auto flex h-[90px] max-w-7xl items-center justify-between px-6">
           <Link href="/" className="shrink-0">
             <Image
               src="/images/thetechgossip-logo.png"
@@ -324,11 +360,11 @@ export default function Navbar() {
               width={300}
               height={100}
               priority
-              className="w-[200px] h-auto"
+              className="h-auto w-[200px]"
             />
           </Link>
 
-          <ul className="flex items-center gap-3 list-none m-0 p-0">
+          <ul className="m-0 flex list-none items-center gap-3 p-0">
             {socialLinks.map((social) => (
               <li key={social.label}>
                 <a
@@ -336,7 +372,7 @@ export default function Navbar() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={social.label}
-                  className={`w-10 h-10 rounded-full ${social.style} flex items-center justify-center text-white text-xl shadow-sm hover:scale-110 hover:-translate-y-1 hover:shadow-lg transition-all duration-300`}
+                  className={`flex h-10 w-10 items-center justify-center rounded-full text-xl text-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:scale-110 hover:shadow-lg ${social.style}`}
                 >
                   {social.icon}
                 </a>
@@ -347,11 +383,11 @@ export default function Navbar() {
       </header>
 
       {/* NAVIGATION BAR */}
-      <nav className="relative z-40 bg-gradient-to-r from-[#078B8D] via-[#078B8D] to-[#067779] shadow-md">
-        <div className="max-w-7xl mx-auto min-h-16 px-6 flex items-center justify-between gap-5">
+      <nav className="relative z-50 overflow-visible bg-gradient-to-r from-[#078B8D] via-[#078B8D] to-[#067779] shadow-md">
+        <div className="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-5 px-6">
 
           {/* MAIN NAVIGATION */}
-          <div className="flex items-center gap-7 text-white font-semibold">
+          <div className="flex flex-wrap items-center gap-7 font-semibold text-white">
 
             <Link
               href="/"
@@ -408,11 +444,11 @@ export default function Navbar() {
           </div>
 
           {/* RIGHT SIDE */}
-          <div className="flex items-center gap-5 shrink-0">
+          <div className="flex shrink-0 items-center gap-5">
             <Link
               href="/news"
               aria-label="Search news"
-              className="text-white hover:text-white/70 transition-all duration-300 hover:scale-110"
+              className="text-white transition-all duration-300 hover:scale-110 hover:text-white/70"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -432,7 +468,7 @@ export default function Navbar() {
 
             <Link
               href="/contact"
-              className="bg-[#0B1235] text-white px-5 py-2.5 rounded-md font-semibold text-sm border border-white/10 shadow-sm hover:bg-white hover:text-[#078B8D] hover:-translate-y-1 hover:shadow-lg transition-all duration-300"
+              className="rounded-md border border-white/10 bg-[#0B1235] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:bg-white hover:text-[#078B8D] hover:shadow-lg"
             >
               Contact Us
             </Link>
@@ -440,7 +476,7 @@ export default function Navbar() {
         </div>
       </nav>
 
-      {/* NAVBAR EFFECTS */}
+      {/* NAVBAR STYLES */}
       <style jsx>{`
         .nav-link {
           position: relative;
@@ -479,24 +515,10 @@ export default function Navbar() {
           color: white;
         }
 
-        @keyframes dropdown {
-          from {
-            opacity: 0;
-            transform: translateY(8px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-
-        .animate-dropdown {
-          animation: dropdown 0.2s ease-out;
-        }
-
         @media (max-width: 1100px) {
           nav > div {
-            overflow-x: auto;
+            flex-wrap: wrap;
+            justify-content: center;
           }
         }
       `}</style>
