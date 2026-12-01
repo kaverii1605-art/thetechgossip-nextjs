@@ -81,32 +81,7 @@ export default function Hero() {
     <section className="w-full bg-white py-10 md:py-14">
       <div className="mx-auto max-w-[1400px] px-5">
 
-        {/* Section Header */}
-        <div className="mb-7 flex flex-col justify-between gap-4 border-b border-gray-200 pb-5 sm:flex-row sm:items-end">
-          <div>
-            <div className="mb-2 flex items-center gap-2">
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#078B8D]">
-                The Latest
-              </p>
-            </div>
-
-            <h2 className="text-2xl font-bold tracking-tight text-[#172A3A] md:text-4xl">
-              Latest Technology News
-            </h2>
-
-            <p className="mt-2 text-sm text-gray-500">
-              The stories and developments shaping the technology industry.
-            </p>
-          </div>
-
-          <a
-            href="/news"
-            className="inline-flex w-fit items-center gap-2 border-b border-[#078B8D] pb-1 text-sm font-semibold text-[#078B8D] transition-colors hover:border-[#172A3A] hover:text-[#172A3A]"
-          >
-            Explore All News
-            <span>→</span>
-          </a>
-        </div>
+       
 
         {/* Featured News Layout */}
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-stretch">
