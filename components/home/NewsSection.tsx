@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -15,16 +16,83 @@ type Post = {
   createdAt: string;
 };
 
-// Posts already shown in the Hero section (1 main + 2 side) are skipped here
 const FEATURED_COUNT = 3;
 
-// "channel-partner-local-marketing" -> "Channel Partner Local Marketing"
+// Update these category values to match the categories in your Add News form.
+const categoryGroups = [
+  {
+    title: "TheTechGossip Radar",
+    description:
+      "Explore the latest developments in advertising, marketing, commerce and sales.",
+    color: "#078B8D",
+    categories: [
+      "advertising-and-promotion",
+      "adtech",
+      "digital-marketing",
+      "digital-advertising",
+      "display-and-programmatic-advertising",
+      "mobile-advertising",
+      "mobile-marketing",
+      "native-content-advertising",
+      "ppc",
+      "pr",
+      "performance-marketing",
+      "search-and-social-advertising",
+      "video-advertising",
+      "commerce-and-sales",
+      "affiliate-marketing-and-management",
+      "channel-partner-and-local-marketing",
+      "demand-generation",
+      "ecommerce",
+      "retail-proximity-and-iot-marketing",
+      "sales-automation-enablement-and-intelligence",
+    ],
+  },
+  {
+    title: "TheTechGossip Insights",
+    description:
+      "Discover ideas and updates shaping customer experience, content and engagement.",
+    color: "#285174",
+    categories: [
+      "content-and-experience",
+      "chat",
+      "customer-experience",
+      "customer-engagement",
+      "crm",
+      "conversational-intelligence",
+      "interactive-content",
+      "chatbots",
+    ],
+  },
+  {
+    title: "AI Compass",
+    description:
+      "Stay informed about artificial intelligence and emerging technologies.",
+    color: "#7356A5",
+    categories: [
+      "artificial-intelligence",
+      "ai",
+      "generative-ai",
+      "machine-learning",
+      "deep-learning",
+      "robotics",
+    ],
+  },
+];
+
+function normalizeCategory(value: string) {
+  return value
+    .toLowerCase()
+    .trim()
+    .replace(/&/g, "and")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
 function prettifyCategory(value: string) {
   return value
-    .split("-")
-    .filter(Boolean)
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ");
+    .replace(/-/g, " ")
+    .replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
 function formatDate(date: string) {
@@ -37,8 +105,68 @@ function formatDate(date: string) {
 
 function getExcerpt(post: Post, length = 150) {
   if (post.subHeading) return post.subHeading;
+
   const text = (post.content || "").replace(/\s+/g, " ").trim();
-  return text.length > length ? `${text.slice(0, length).trim()}…` : text;
+
+  return text.length > length
+    ? `${text.slice(0, length).trim()}…`
+    : text;
+}
+
+function NewsCard({ post }: { post: Post }) {
+  const summary = getExcerpt(post);
+
+  return (
+    <article className="group flex h-full flex-col overflow-hidden rounded-xl border border-gray-200 bg-white transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
+      <Link
+        href={`/news/${post.slug}`}
+        className="relative block aspect-[16/10] overflow-hidden bg-gray-100"
+      >
+        {post.image ? (
+          <img
+            src={getImageUrl(post.image)}
+            alt={post.heading}
+            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+          />
+        ) : (
+          <div className="flex h-full items-center justify-center text-gray-400">
+            No image available
+          </div>
+        )}
+      </Link>
+
+      <div className="flex flex-1 flex-col p-5">
+        <span className="mb-3 inline-block max-w-full self-start truncate rounded-full bg-[#e6f5f4] px-3 py-1 text-xs font-semibold text-[#087f80]">
+          {prettifyCategory(post.category)}
+        </span>
+
+        <Link href={`/news/${post.slug}`}>
+          <h3 className="line-clamp-3 text-lg font-bold leading-snug text-[#172A3A] transition-colors group-hover:text-[#078B8D]">
+            {post.heading}
+          </h3>
+        </Link>
+
+        {summary && (
+          <p className="mt-3 line-clamp-3 text-sm leading-6 text-gray-600">
+            {summary}
+          </p>
+        )}
+
+        <div className="mt-auto flex items-center justify-between gap-3 pt-5">
+          <span className="text-xs text-gray-400">
+            {formatDate(post.createdAt)}
+          </span>
+
+          <Link
+            href={`/news/${post.slug}`}
+            className="shrink-0 text-sm font-semibold text-[#078B8D] hover:text-[#172A3A]"
+          >
+            Read More →
+          </Link>
+        </div>
+      </div>
+    </article>
+  );
 }
 
 export default function NewsSection() {
@@ -56,10 +184,9 @@ export default function NewsSection() {
 
         const data: Post[] = await response.json();
 
-        // Skip the posts already displayed in the Hero section
-        setPosts(data.slice(FEATURED_COUNT));
+        setPosts(data);
       } catch (error) {
-        console.error("Error loading news:", error);
+        console.error("Error loading homepage news:", error);
       } finally {
         setLoading(false);
       }
@@ -70,12 +197,12 @@ export default function NewsSection() {
 
   if (loading) {
     return (
-      <section className="mx-auto max-w-7xl px-6 py-12">
-        <div className="grid grid-cols-1 gap-7 md:grid-cols-2 lg:grid-cols-3">
-          {[1, 2, 3].map((i) => (
+      <section className="mx-auto max-w-7xl px-5 py-12">
+        <div className="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
+          {[1, 2, 3].map((item) => (
             <div
-              key={i}
-              className="h-[380px] animate-pulse rounded-2xl bg-gray-200"
+              key={item}
+              className="h-[380px] animate-pulse rounded-xl bg-gray-200"
             />
           ))}
         </div>
@@ -83,142 +210,123 @@ export default function NewsSection() {
     );
   }
 
-  // Nothing left after the featured posts: hide the section
-  if (posts.length === 0) return null;
+  if (posts.length === 0) {
+    return null;
+  }
+
+  // The first three posts are already displayed in Hero.tsx.
+  const latestPosts = posts.slice(FEATURED_COUNT, FEATURED_COUNT + 6);
 
   return (
-    <section className="mx-auto max-w-7xl px-6 py-12 md:py-1">
-       {/* Section Header */}
-        <div className="mb-7 flex flex-col justify-between gap-4 border-b border-gray-200 pb-5 sm:flex-row sm:items-end">
-          <div>
-            <div className="mb-2 flex items-center gap-2">
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#078B8D]">
-                The Latest
+    <>
+      {/* LATEST NEWS */}
+      {latestPosts.length > 0 && (
+        <section className="mx-auto max-w-7xl px-5 py-14 md:py-16">
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-gray-200 pb-5">
+            <div>
+              <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-[#078B8D]">
+                Stay Updated
+              </p>
+
+              <h2 className="text-2xl font-bold text-[#172A3A] md:text-3xl">
+                Latest Technology News
+              </h2>
+
+              <p className="mt-2 text-sm text-gray-500">
+                The stories and developments shaping the technology industry.
               </p>
             </div>
 
-            <h2 className="text-2xl font-bold tracking-tight text-[#172A3A] md:text-4xl">
-              Latest Technology News
-            </h2>
-
-            <p className="mt-2 text-sm text-gray-500">
-              The stories and developments shaping the technology industry.
-            </p>
+            <Link
+              href="/news"
+              className="font-semibold text-[#078B8D] transition hover:text-[#172A3A]"
+            >
+              Explore All News →
+            </Link>
           </div>
 
-          <a
-            href="/news"
-            className="inline-flex w-fit items-center gap-2 border-b border-[#078B8D] pb-1 text-sm font-semibold text-[#078B8D] transition-colors hover:border-[#172A3A] hover:text-[#172A3A]"
+          <div className="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
+            {latestPosts.map((post) => (
+              <NewsCard key={post.id} post={post} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* CATEGORY SECTIONS */}
+      {categoryGroups.map((group) => {
+        const categoryPosts = posts
+          .filter((post) =>
+            group.categories.includes(normalizeCategory(post.category))
+          )
+          .slice(0, 3);
+
+        if (categoryPosts.length === 0) return null;
+
+        return (
+          <section
+            key={group.title}
+            className="border-t border-gray-100 bg-[#F7FAFC] py-14 md:py-16"
           >
-            Explore All News
-            <span>→</span>
-          </a>
-        </div>
+            <div className="mx-auto max-w-7xl px-5">
+              <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+                <div>
+                  <div
+                    className="mb-3 h-1 w-14 rounded-full"
+                    style={{ backgroundColor: group.color }}
+                  />
 
-      <div className="grid grid-cols-1 gap-7 md:grid-cols-2 lg:grid-cols-3">
-        {posts.map((post) => {
-          const summary = getExcerpt(post);
+                  <h2 className="text-2xl font-bold text-[#172A3A] md:text-3xl">
+                    {group.title}
+                  </h2>
 
-          return (
-            <article
-              key={post.id}
-              className="group flex h-full flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
-            >
-              {/* Image (also a link) */}
-              <Link
-                href={`/news/${post.slug}`}
-                className="relative block aspect-[16/10] overflow-hidden bg-gradient-to-br from-[#122858] to-[#0B1235]"
-              >
-              {post.image ? (
-  <img
-    src={getImageUrl(post.image)}
-    alt={post.heading}
-    className="h-full w-full object-cover"
-    onLoad={(e) => {
-      console.log("IMAGE LOADED:", e.currentTarget.src);
-    }}
-    onError={(e) => {
-      console.error("IMAGE FAILED:", {
-        originalImage: post.image,
-        imageUrl: getImageUrl(post.image),
-      });
-    }}
-  />
-) : (
-  <div className="flex h-full items-center justify-center text-white">
-    No image available
-  </div>
-)}
-              </Link>
-
-              <div className="flex flex-1 flex-col p-6">
-                {/* Category */}
-                <span className="mb-4 inline-block max-w-full self-start truncate rounded-full bg-[#e6f5f4] px-3 py-1 text-xs font-semibold text-[#087f80]">
-                  {prettifyCategory(post.category)}
-                </span>
-
-                {/* Heading inside Link */}
-              
-
-
-<Link href={`/news/${post.slug}`} className="block">
-  <h3 className="line-clamp-3 text-xl font-bold leading-snug text-[#071b49] transition-colors duration-300 hover:underline hover:decoration-white hover:decoration-2 hover:underline-offset-4">
-    {post.heading}
-  </h3>
-</Link>
-
-
-
-
-                {/* Summary */}
-                {summary && (
-                  <p className="mt-3 line-clamp-3 text-[15px] leading-7 text-gray-600">
-                    {summary}
+                  <p className="mt-2 text-sm text-gray-500">
+                    {group.description}
                   </p>
-                )}
-
-                {/* Footer */}
-                <div className="mt-auto flex items-center justify-between pt-5">
-                  <span className="text-sm text-gray-400">
-                    {formatDate(post.createdAt)}
-                  </span>
-
-                  <Link
-                    href={`/news/${post.slug}`}
-                    className="text-sm font-semibold text-[#078B8D] transition-colors hover:text-[#0B1235]"
-                  >
-                    Read more <span aria-hidden="true">→</span>
-                  </Link>
                 </div>
+
+                <Link
+                  href="/news"
+                  className="font-semibold text-[#078B8D] transition hover:text-[#172A3A]"
+                >
+                  View All →
+                </Link>
               </div>
-            </article>
-          );
-        })}
-      </div>
-    </section>
+
+              <div className="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
+                {categoryPosts.map((post) => (
+                  <NewsCard key={post.id} post={post} />
+                ))}
+              </div>
+            </div>
+          </section>
+        );
+      })}
+
+      {/* NEWSLETTER / CLOSING BANNER */}
+      <section className="px-5 py-14 md:py-16">
+        <div className="mx-auto max-w-7xl overflow-hidden rounded-2xl bg-[#172A3A] px-6 py-12 text-center sm:px-12">
+          <p className="mb-3 text-sm font-semibold uppercase tracking-[0.2em] text-[#42C5C5]">
+            TheTechGossip
+          </p>
+
+          <h2 className="text-2xl font-bold text-white md:text-4xl">
+            Stay Ahead of What&apos;s Next
+          </h2>
+
+          <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-gray-300 md:text-base">
+            Explore the latest technology, artificial intelligence,
+            marketing and business developments.
+          </p>
+
+          <Link
+            href="/news"
+            className="mt-7 inline-flex rounded-lg bg-[#078B8D] px-7 py-3 font-semibold text-white transition hover:bg-[#066F72]"
+          >
+            Explore Latest News
+          </Link>
+        </div>
+      </section>
+    </>
   );
-}
-
-function getImageSrc(image?: string | null) {
-  if (!image) return "";
-
-  const src = image.trim();
-
-  // Base64 images
-  if (src.startsWith("data:image/")) {
-    return src;
-  }
-
-  // Correct accidentally malformed HTTPS URLs
-  if (src.startsWith("https:/") && !src.startsWith("https://")) {
-    return src.replace(/^https:\//, "https://");
-  }
-
-  // External image URLs
-  if (src.startsWith("http://") || src.startsWith("https://")) {
-    return src;
-  }
-
-  // Local image paths
-  return `/${src.replace(/^\/+/, "")}`;
 }

@@ -1,12 +1,12 @@
+
 import Hero from "@/components/home/Hero";
-import HeroMain from "@/components/home/HeroMain";
 import NewsSection from "@/components/home/NewsSection";
 
-export default function Home() {
+export default function HomePage() {
   return (
-    <>
-       <Hero />
-       <NewsSection />
-    </>
+    <main className="bg-white">
+      <Hero />
+      <NewsSection />
+    </main>
   );
 }

@@ -2,6 +2,7 @@ import TopBar from "@/components/layout/TopBar";
 import "./globals.css";
 import Header from "@/components/layout/Header";
 import Navbar from "@/components/layout/Navbar";
+import Footer from "@/components/footer";
 
 export default function RootLayout({
   children,
@@ -16,9 +17,9 @@ export default function RootLayout({
         {/* <Navbar /> */}
 
         <main>{children}</main>
-      </body>
-       
-       
+      
+  <Footer />
+</body>
        
     </html>
   );
