@@ -39,9 +39,10 @@ export async function POST(request: Request) {
       author,
       featured,
       published,
+      postType,
     } = body;
 
-    // Required fields
+    // Validate required fields
     if (!heading || !content || !category) {
       return NextResponse.json(
         {
@@ -61,6 +62,10 @@ export async function POST(request: Request) {
       "-" +
       Date.now();
 
+    // Normalize post type
+    const normalizedPostType =
+      postType === "article" ? "article" : "news";
+
     // Create post
     const post = await prisma.post.create({
       data: {
@@ -73,6 +78,7 @@ export async function POST(request: Request) {
         author: author || null,
         featured: featured ?? false,
         published: published ?? true,
+        postType: normalizedPostType,
       },
     });
 

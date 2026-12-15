@@ -106,8 +106,13 @@ function getCategoryLabel(value: string): string {
 
 async function getPosts() {
   return prisma.post.findMany({
-    where: { published: true },
-    orderBy: { createdAt: "desc" },
+    where: {
+      published: true,
+      postType: "news",
+    },
+    orderBy: {
+      createdAt: "desc",
+    },
   });
 }
 

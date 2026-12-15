@@ -16,7 +16,6 @@ type CategoryGroup = {
   categories: Category[];
 };
 
-// Categories and slugs match the Navbar.tsx menu.
 const categoryGroups: CategoryGroup[] = [
   {
     name: "TheTechGossip Radar",
@@ -30,7 +29,6 @@ const categoryGroups: CategoryGroup[] = [
       { value: "ecommerce", label: "Ecommerce" },
       { value: "retail-proximity-iot-marketing", label: "Retail, Proximity & IoT Marketing" },
       { value: "predictive-analytics", label: "Predictive Analytics" },
-
       { value: "content-experience", label: "Content & Experience" },
       { value: "chatbots-conversational-ai", label: "Chatbots & Conversational AI" },
       { value: "cm-webexperience", label: "CMS & Web Experience Management" },
@@ -42,9 +40,7 @@ const categoryGroups: CategoryGroup[] = [
       { value: "intreactive-content", label: "Interactive Content" },
       { value: "marketing-automation", label: "Marketing Automation" },
       { value: "marketing-technology", label: "Marketing Technology" },
-
       { value: "seo", label: "SEO" },
-
       { value: "data-management", label: "Data Management" },
       { value: "audience-marketingdata", label: "Audience/Marketing Data & Data Enhancement" },
       { value: "business-customerintelligence", label: "Business/Customer Intelligence & Data Science" },
@@ -71,14 +67,11 @@ const categoryGroups: CategoryGroup[] = [
       { value: "performane-marketing", label: "Performance Marketing" },
       { value: "search-social-advertising", label: "Search & Social Advertising" },
       { value: "video-advertising", label: "Video Advertising" },
-
       { value: "customer-experience", label: "Interviews" },
-
       { value: "marketing", label: "Infographics" },
       { value: "adtech", label: "Analytics" },
       { value: "digital-marketing", label: "E-Learning" },
       { value: "digital-advertising", label: "Audio" },
-
       { value: "social-realtionship", label: "Social & Relationships" },
       { value: "abm", label: "ABM" },
       { value: "advocacy-loyalty-referrals", label: "Advocacy, Loyalty & Referrals" },
@@ -89,7 +82,6 @@ const categoryGroups: CategoryGroup[] = [
       { value: "influencers", label: "Influencers" },
       { value: "socialmeida-marketing", label: "Social Media Marketing & Monitoring" },
       { value: "market-intelligence", label: "Market Intelligence" },
-
       { value: "banking", label: "Banking" },
       { value: "payments", label: "Payments" },
       { value: "security", label: "Security" },
@@ -111,7 +103,6 @@ const categoryGroups: CategoryGroup[] = [
       { value: "technology", label: "Technology" },
       { value: "information-technology", label: "Information Technology" },
       { value: "trend-based", label: "Trend Based" },
-
       { value: "account-based-marketing", label: "Account Based Marketing" },
       { value: "privacy-regulations", label: "Privacy and Regulations" },
       { value: "apps-for-business", label: "Apps for Business" },
@@ -121,7 +112,6 @@ const categoryGroups: CategoryGroup[] = [
       { value: "cyber-security", label: "Cyber Security" },
       { value: "platform", label: "Platforms" },
       { value: "Whitepapers", label: "Whitepapers" },
-
       { value: "people-based-marketing", label: "People-Based Marketing" },
       { value: "content-advertising", label: "Content Advertising" },
       { value: "sales-analytics", label: "Sales Analytics" },
@@ -162,6 +152,7 @@ export default function AddNewsPage() {
   const [imagePreview, setImagePreview] = useState("");
 
   const [heading, setHeading] = useState("");
+  const [postType, setPostType] = useState("news");
   const [subHeading, setSubHeading] = useState("");
   const [category, setCategory] = useState("");
   const [activeCategoryGroup, setActiveCategoryGroup] = useState("TheTechGossip Radar");
@@ -204,7 +195,7 @@ export default function AddNewsPage() {
     };
   }, [imageFile]);
 
-  // Create URL-friendly slug from heading.
+  // Generate URL-friendly slug.
   const createSlug = (text: string) => {
     return text
       .toLowerCase()
@@ -239,17 +230,22 @@ export default function AddNewsPage() {
     .flatMap((group) => group.categories)
     .find((item) => item.value === category);
 
-  // Publish news.
+  // Publish news or article.
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    if (!category) {
-      setMessage("Please select a category.");
+    if (!heading.trim()) {
+      setMessage(
+        postType === "article"
+          ? "Please enter an article heading."
+          : "Please enter a news heading."
+      );
       return;
     }
 
-    if (!heading.trim()) {
-      setMessage("Please enter a news heading.");
+    // Category is mandatory only for News.
+    if (postType === "news" && !category) {
+      setMessage("Please select a category.");
       return;
     }
 
@@ -257,6 +253,9 @@ export default function AddNewsPage() {
     setMessage("");
 
     const slug = createSlug(heading);
+
+    // Automatically assign Articles category.
+    const finalCategory = postType === "article" ? "Articles" : category;
 
     try {
       let imagePath: string | null = image || null;
@@ -289,7 +288,7 @@ export default function AddNewsPage() {
         imagePath = uploadData.image;
       }
 
-      // Step 2: Save news article.
+      // Step 2: Save news or article.
       const response = await fetch("/api/posts", {
         method: "POST",
         headers: {
@@ -299,22 +298,27 @@ export default function AddNewsPage() {
           heading,
           subHeading,
           slug,
-          category,
+          category: finalCategory,
           image: imagePath,
           content,
           featured: false,
           published: true,
+          postType,
         }),
       });
 
       const data = await response.json();
 
       if (!response.ok) {
-        setMessage(data.error || "Failed to add news.");
+        setMessage(data.error || "Failed to publish.");
         return;
       }
 
-      setMessage("News added successfully!");
+      setMessage(
+        postType === "article"
+          ? "Article added successfully!"
+          : "News added successfully!"
+      );
 
       // Reset form.
       setHeading("");
@@ -326,7 +330,7 @@ export default function AddNewsPage() {
       setCategorySearch("");
       setActiveCategoryGroup("TheTechGossip Radar");
     } catch (error) {
-      console.error("Add news error:", error);
+      console.error("Publish error:", error);
       setMessage("Something went wrong. Please try again.");
     } finally {
       setLoading(false);
@@ -373,16 +377,11 @@ export default function AddNewsPage() {
                 color: "#122858",
               }}
             >
-              Add News
+              Add News / Article
             </h1>
 
-            <p
-              style={{
-                marginTop: "8px",
-                color: "#666",
-              }}
-            >
-              Add a new article to Tech Gossip.
+            <p style={{ marginTop: "8px", color: "#666" }}>
+              Create and publish news or articles on TheTechGossip.
             </p>
           </div>
 
@@ -402,6 +401,27 @@ export default function AddNewsPage() {
         </div>
 
         <form onSubmit={handleSubmit}>
+          {/* POST TYPE */}
+          <div style={{ marginBottom: "22px" }}>
+            <label style={labelStyle}>Post Type</label>
+
+            <select
+              value={postType}
+              onChange={(e) => {
+                setPostType(e.target.value);
+                setMessage("");
+                if (e.target.value === "article") {
+                  setCategory("");
+                  setCategorySearch("");
+                }
+              }}
+              style={inputStyle}
+            >
+              <option value="news">News</option>
+              <option value="article">Article</option>
+            </select>
+          </div>
+
           {/* HEADING */}
           <div style={{ marginBottom: "22px" }}>
             <label style={labelStyle}>Heading</label>
@@ -410,7 +430,11 @@ export default function AddNewsPage() {
               type="text"
               value={heading}
               onChange={(e) => setHeading(e.target.value)}
-              placeholder="Enter news heading"
+              placeholder={
+                postType === "article"
+                  ? "Enter article heading"
+                  : "Enter news heading"
+              }
               required
               style={inputStyle}
             />
@@ -429,371 +453,392 @@ export default function AddNewsPage() {
             />
           </div>
 
-          {/* CATEGORY SELECTOR */}
-          <div style={{ marginBottom: "26px" }}>
-            <div
-              style={{
-                border: "1px solid #dce4ee",
-                borderRadius: "16px",
-                background: "linear-gradient(145deg, #ffffff 0%, #f7faff 100%)",
-                padding: "20px",
-                boxShadow: "0 8px 24px rgba(18, 40, 88, 0.06)",
-              }}
-            >
-              {/* CATEGORY HEADER */}
+          {/* CATEGORY SELECTOR - ONLY FOR NEWS */}
+          {postType === "news" && (
+            <div style={{ marginBottom: "26px" }}>
               <div
                 style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  flexWrap: "wrap",
-                  gap: "12px",
-                  marginBottom: "16px",
+                  border: "1px solid #dce4ee",
+                  borderRadius: "16px",
+                  background: "linear-gradient(145deg, #ffffff 0%, #f7faff 100%)",
+                  padding: "20px",
+                  boxShadow: "0 8px 24px rgba(18, 40, 88, 0.06)",
                 }}
               >
-                <div>
-                  <div
-                    style={{
-                      fontSize: "17px",
-                      fontWeight: 750,
-                      color: "#122858",
-                    }}
-                  >
-                    Choose a category
-                  </div>
-
-                  <div
-                    style={{
-                      fontSize: "13px",
-                      color: "#6b7890",
-                      marginTop: "4px",
-                    }}
-                  >
-                    Select a section and then choose a category from the navbar.
-                  </div>
-                </div>
-
-                <div
-                  style={{
-                    padding: "7px 11px",
-                    borderRadius: "999px",
-                    background: category ? "#e5f7f5" : "#edf1f7",
-                    color: category ? "#087f78" : "#64748b",
-                    fontSize: "12px",
-                    fontWeight: 700,
-                    border: `1px solid ${category ? "#b9e9e3" : "#dce4ee"}`,
-                  }}
-                >
-                  {category ? "CATEGORY SELECTED" : "NO CATEGORY SELECTED"}
-                </div>
-              </div>
-
-              {/* SECTION TABS */}
-              <div
-                style={{
-                  display: "flex",
-                  gap: "8px",
-                  flexWrap: "wrap",
-                  marginBottom: "16px",
-                }}
-              >
-                {categoryGroups.map((group) => {
-                  const isActive = activeCategoryGroup === group.name;
-
-                  return (
-                    <button
-                      key={group.name}
-                      type="button"
-                      onClick={() => {
-                        setActiveCategoryGroup(group.name);
-                        setCategorySearch("");
-                      }}
-                      style={{
-                        padding: "10px 15px",
-                        borderRadius: "10px",
-                        border: isActive
-                          ? "1px solid #122858"
-                          : "1px solid #dce4ee",
-                        background: isActive ? "#122858" : "#ffffff",
-                        color: isActive ? "#ffffff" : "#45546b",
-                        fontSize: "13px",
-                        fontWeight: 700,
-                        cursor: "pointer",
-                        transition: "all 0.2s ease",
-                        boxShadow: isActive
-                          ? "0 4px 10px rgba(18, 40, 88, 0.16)"
-                          : "none",
-                      }}
-                    >
-                      {group.shortName}
-
-                      <span
-                        style={{
-                          marginLeft: "8px",
-                          opacity: isActive ? 0.8 : 0.65,
-                          fontSize: "11px",
-                        }}
-                      >
-                        {group.categories.length}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* CATEGORY SEARCH */}
-              <div
-                style={{
-                  position: "relative",
-                  marginBottom: "16px",
-                }}
-              >
-                <span
-                  aria-hidden="true"
-                  style={{
-                    position: "absolute",
-                    left: "13px",
-                    top: "50%",
-                    transform: "translateY(-50%)",
-                    color: "#8290a5",
-                    fontSize: "18px",
-                  }}
-                >
-                  ⌕
-                </span>
-
-                <input
-                  type="search"
-                  value={categorySearch}
-                  onChange={(e) => setCategorySearch(e.target.value)}
-                  placeholder="Search all categories..."
-                  aria-label="Search categories"
-                  style={{
-                    width: "100%",
-                    boxSizing: "border-box",
-                    border: "1px solid #dce4ee",
-                    borderRadius: "10px",
-                    padding: "12px 14px 12px 40px",
-                    fontSize: "14px",
-                    outline: "none",
-                    background: "#ffffff",
-                    color: "#172b4d",
-                  }}
-                />
-              </div>
-
-              {/* CATEGORY COUNT */}
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  gap: "8px",
-                  marginBottom: "10px",
-                  color: "#68768d",
-                  fontSize: "11px",
-                  fontWeight: 800,
-                  letterSpacing: "0.08em",
-                  textTransform: "uppercase",
-                }}
-              >
-                <span>
-                  {categorySearch.trim()
-                    ? "Search results"
-                    : activeCategoryGroup}
-                </span>
-
-                <span>{visibleCategories.length} categories</span>
-              </div>
-
-              {/* CATEGORY LIST */}
-              <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns:
-                    "repeat(auto-fit, minmax(min(100%, 190px), 1fr))",
-                  gap: "10px",
-                  maxHeight: "360px",
-                  overflowY: "auto",
-                  padding: "2px 4px 4px 2px",
-                }}
-              >
-                {visibleCategories.map((item, index) => {
-                  const isSelected = category === item.value;
-
-                  return (
-                    <button
-                      key={`${item.groupName}-${item.value}-${item.label}-${index}`}
-                      type="button"
-                      aria-pressed={isSelected}
-                      onClick={() => setCategory(item.value)}
-                      style={{
-                        display: "flex",
-                        alignItems: "flex-start",
-                        gap: "10px",
-                        width: "100%",
-                        minHeight: "64px",
-                        textAlign: "left",
-                        padding: "12px",
-                        borderRadius: "11px",
-                        border: isSelected
-                          ? "1.5px solid #078b85"
-                          : "1px solid #e0e7f0",
-                        background: isSelected
-                          ? "linear-gradient(135deg, #e7fbf8, #f4fffd)"
-                          : "#ffffff",
-                        color: "#243653",
-                        cursor: "pointer",
-                        transition: "all 0.18s ease",
-                        boxShadow: isSelected
-                          ? "0 4px 12px rgba(7, 139, 133, 0.10)"
-                          : "none",
-                      }}
-                    >
-                      <span
-                        aria-hidden="true"
-                        style={{
-                          width: "19px",
-                          height: "19px",
-                          flex: "0 0 19px",
-                          marginTop: "1px",
-                          borderRadius: "6px",
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          border: isSelected
-                            ? "1px solid #078b85"
-                            : "1px solid #cbd5e1",
-                          background: isSelected ? "#078b85" : "#ffffff",
-                          color: "#ffffff",
-                          fontSize: "12px",
-                          fontWeight: 800,
-                        }}
-                      >
-                        {isSelected ? "✓" : ""}
-                      </span>
-
-                      <span style={{ minWidth: 0 }}>
-                        <span
-                          style={{
-                            display: "block",
-                            fontSize: "13px",
-                            lineHeight: 1.45,
-                            fontWeight: isSelected ? 750 : 600,
-                            overflowWrap: "anywhere",
-                          }}
-                        >
-                          {item.label}
-                        </span>
-
-                        {categorySearch.trim() !== "" && (
-                          <span
-                            style={{
-                              display: "block",
-                              marginTop: "5px",
-                              color: "#718096",
-                              fontSize: "10px",
-                            }}
-                          >
-                            {item.shortName}
-                          </span>
-                        )}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* NO SEARCH RESULTS */}
-              {categorySearch.trim() !== "" &&
-                visibleCategories.length === 0 && (
-                  <div
-                    style={{
-                      padding: "24px 12px",
-                      textAlign: "center",
-                      color: "#718096",
-                      fontSize: "14px",
-                    }}
-                  >
-                    No categories found. Try a different search.
-                  </div>
-                )}
-
-              {/* SELECTED CATEGORY */}
-              {category && (
+                {/* CATEGORY HEADER */}
                 <div
                   style={{
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "space-between",
-                    gap: "12px",
                     flexWrap: "wrap",
-                    marginTop: "16px",
-                    padding: "13px 14px",
-                    borderRadius: "11px",
-                    background: "#eefaf8",
-                    border: "1px solid #c5eee8",
+                    gap: "12px",
+                    marginBottom: "16px",
                   }}
                 >
                   <div>
                     <div
                       style={{
-                        fontSize: "10px",
-                        fontWeight: 800,
-                        letterSpacing: "0.08em",
-                        color: "#087f78",
-                        textTransform: "uppercase",
-                        marginBottom: "4px",
+                        fontSize: "17px",
+                        fontWeight: 750,
+                        color: "#122858",
                       }}
                     >
-                      Selected category
+                      Choose a category
                     </div>
 
                     <div
                       style={{
-                        color: "#143c47",
-                        fontSize: "14px",
-                        fontWeight: 750,
+                        fontSize: "13px",
+                        color: "#6b7890",
+                        marginTop: "4px",
                       }}
                     >
-                      {selectedCategory?.label || category}
+                      Select a section and then choose a category from the navbar.
                     </div>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => setCategory("")}
+                  <div
                     style={{
-                      border: "1px solid #b9e9e3",
-                      borderRadius: "8px",
-                      padding: "7px 10px",
-                      background: "#ffffff",
-                      color: "#087f78",
+                      padding: "7px 11px",
+                      borderRadius: "999px",
+                      background: category ? "#e5f7f5" : "#edf1f7",
+                      color: category ? "#087f78" : "#64748b",
                       fontSize: "12px",
                       fontWeight: 700,
-                      cursor: "pointer",
+                      border: `1px solid ${category ? "#b9e9e3" : "#dce4ee"}`,
                     }}
                   >
-                    Clear selection
-                  </button>
+                    {category ? "CATEGORY SELECTED" : "NO CATEGORY SELECTED"}
+                  </div>
                 </div>
-              )}
-            </div>
 
-            <small
+                {/* SECTION TABS */}
+                <div
+                  style={{
+                    display: "flex",
+                    gap: "8px",
+                    flexWrap: "wrap",
+                    marginBottom: "16px",
+                  }}
+                >
+                  {categoryGroups.map((group) => {
+                    const isActive = activeCategoryGroup === group.name;
+
+                    return (
+                      <button
+                        key={group.name}
+                        type="button"
+                        onClick={() => {
+                          setActiveCategoryGroup(group.name);
+                          setCategorySearch("");
+                        }}
+                        style={{
+                          padding: "10px 15px",
+                          borderRadius: "10px",
+                          border: isActive
+                            ? "1px solid #122858"
+                            : "1px solid #dce4ee",
+                          background: isActive ? "#122858" : "#ffffff",
+                          color: isActive ? "#ffffff" : "#45546b",
+                          fontSize: "13px",
+                          fontWeight: 700,
+                          cursor: "pointer",
+                          transition: "all 0.2s ease",
+                          boxShadow: isActive
+                            ? "0 4px 10px rgba(18, 40, 88, 0.16)"
+                            : "none",
+                        }}
+                      >
+                        {group.shortName}
+
+                        <span
+                          style={{
+                            marginLeft: "8px",
+                            opacity: isActive ? 0.8 : 0.65,
+                            fontSize: "11px",
+                          }}
+                        >
+                          {group.categories.length}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* CATEGORY SEARCH */}
+                <div
+                  style={{
+                    position: "relative",
+                    marginBottom: "16px",
+                  }}
+                >
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      position: "absolute",
+                      left: "13px",
+                      top: "50%",
+                      transform: "translateY(-50%)",
+                      color: "#8290a5",
+                      fontSize: "18px",
+                    }}
+                  >
+                    ⌕
+                  </span>
+
+                  <input
+                    type="search"
+                    value={categorySearch}
+                    onChange={(e) => setCategorySearch(e.target.value)}
+                    placeholder="Search all categories..."
+                    aria-label="Search categories"
+                    style={{
+                      width: "100%",
+                      boxSizing: "border-box",
+                      border: "1px solid #dce4ee",
+                      borderRadius: "10px",
+                      padding: "12px 14px 12px 40px",
+                      fontSize: "14px",
+                      outline: "none",
+                      background: "#ffffff",
+                      color: "#172b4d",
+                    }}
+                  />
+                </div>
+
+                {/* CATEGORY COUNT */}
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: "8px",
+                    marginBottom: "10px",
+                    color: "#68768d",
+                    fontSize: "11px",
+                    fontWeight: 800,
+                    letterSpacing: "0.08em",
+                    textTransform: "uppercase",
+                  }}
+                >
+                  <span>
+                    {categorySearch.trim()
+                      ? "Search results"
+                      : activeCategoryGroup}
+                  </span>
+
+                  <span>{visibleCategories.length} categories</span>
+                </div>
+
+                {/* CATEGORY LIST */}
+                <div
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns:
+                      "repeat(auto-fit, minmax(min(100%, 190px), 1fr))",
+                    gap: "10px",
+                    maxHeight: "360px",
+                    overflowY: "auto",
+                    padding: "2px 4px 4px 2px",
+                  }}
+                >
+                  {visibleCategories.map((item, index) => {
+                    const isSelected = category === item.value;
+
+                    return (
+                      <button
+                        key={`${item.groupName}-${item.value}-${item.label}-${index}`}
+                        type="button"
+                        aria-pressed={isSelected}
+                        onClick={() => setCategory(item.value)}
+                        style={{
+                          display: "flex",
+                          alignItems: "flex-start",
+                          gap: "10px",
+                          width: "100%",
+                          minHeight: "64px",
+                          textAlign: "left",
+                          padding: "12px",
+                          borderRadius: "11px",
+                          border: isSelected
+                            ? "1.5px solid #078b85"
+                            : "1px solid #e0e7f0",
+                          background: isSelected
+                            ? "linear-gradient(135deg, #e7fbf8, #f4fffd)"
+                            : "#ffffff",
+                          color: "#243653",
+                          cursor: "pointer",
+                          transition: "all 0.18s ease",
+                          boxShadow: isSelected
+                            ? "0 4px 12px rgba(7, 139, 133, 0.10)"
+                            : "none",
+                        }}
+                      >
+                        <span
+                          aria-hidden="true"
+                          style={{
+                            width: "19px",
+                            height: "19px",
+                            flex: "0 0 19px",
+                            marginTop: "1px",
+                            borderRadius: "6px",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            border: isSelected
+                              ? "1px solid #078b85"
+                              : "1px solid #cbd5e1",
+                            background: isSelected ? "#078b85" : "#ffffff",
+                            color: "#ffffff",
+                            fontSize: "12px",
+                            fontWeight: 800,
+                          }}
+                        >
+                          {isSelected ? "✓" : ""}
+                        </span>
+
+                        <span style={{ minWidth: 0 }}>
+                          <span
+                            style={{
+                              display: "block",
+                              fontSize: "13px",
+                              lineHeight: 1.45,
+                              fontWeight: isSelected ? 750 : 600,
+                              overflowWrap: "anywhere",
+                            }}
+                          >
+                            {item.label}
+                          </span>
+
+                          {categorySearch.trim() !== "" && (
+                            <span
+                              style={{
+                                display: "block",
+                                marginTop: "5px",
+                                color: "#718096",
+                                fontSize: "10px",
+                              }}
+                            >
+                              {item.shortName}
+                            </span>
+                          )}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* NO SEARCH RESULTS */}
+                {categorySearch.trim() !== "" &&
+                  visibleCategories.length === 0 && (
+                    <div
+                      style={{
+                        padding: "24px 12px",
+                        textAlign: "center",
+                        color: "#718096",
+                        fontSize: "14px",
+                      }}
+                    >
+                      No categories found. Try a different search.
+                    </div>
+                  )}
+
+                {/* SELECTED CATEGORY */}
+                {category && (
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      gap: "12px",
+                      flexWrap: "wrap",
+                      marginTop: "16px",
+                      padding: "13px 14px",
+                      borderRadius: "11px",
+                      background: "#eefaf8",
+                      border: "1px solid #c5eee8",
+                    }}
+                  >
+                    <div>
+                      <div
+                        style={{
+                          fontSize: "10px",
+                          fontWeight: 800,
+                          letterSpacing: "0.08em",
+                          color: "#087f78",
+                          textTransform: "uppercase",
+                          marginBottom: "4px",
+                        }}
+                      >
+                        Selected category
+                      </div>
+
+                      <div
+                        style={{
+                          color: "#143c47",
+                          fontSize: "14px",
+                          fontWeight: 750,
+                        }}
+                      >
+                        {selectedCategory?.label || category}
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setCategory("")}
+                      style={{
+                        border: "1px solid #b9e9e3",
+                        borderRadius: "8px",
+                        padding: "7px 10px",
+                        background: "#ffffff",
+                        color: "#087f78",
+                        fontSize: "12px",
+                        fontWeight: 700,
+                        cursor: "pointer",
+                      }}
+                    >
+                      Clear selection
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              <small
+                style={{
+                  display: "block",
+                  marginTop: "8px",
+                  color: "#777",
+                }}
+              >
+                Choose one category. Use search to find categories across all sections.
+              </small>
+            </div>
+          )}
+
+          {/* ARTICLE CATEGORY INFORMATION */}
+          {postType === "article" && (
+            <div
               style={{
-                display: "block",
-                marginTop: "8px",
-                color: "#777",
+                marginBottom: "26px",
+                padding: "14px 16px",
+                background: "#eef6ff",
+                border: "1px solid #d4e5fa",
+                borderRadius: "8px",
+                color: "#24466c",
+                fontSize: "14px",
               }}
             >
-              Choose one category. Use search to find categories across all sections.
-            </small>
-          </div>
+              <strong>Article category:</strong> Articles (assigned automatically)
+            </div>
+          )}
 
-          {/* NEWS IMAGE UPLOAD */}
+          {/* IMAGE UPLOAD */}
           <div style={{ marginBottom: "22px" }}>
-            <label style={labelStyle}>News Image</label>
+            <label style={labelStyle}>
+              {postType === "article" ? "Article Image" : "News Image"}
+            </label>
 
             <input
               type="file"
@@ -835,7 +880,7 @@ export default function AddNewsPage() {
 
                 <img
                   src={imagePreview}
-                  alt="Selected news image preview"
+                  alt="Selected image preview"
                   style={{
                     width: "100%",
                     maxWidth: "350px",
@@ -868,14 +913,20 @@ export default function AddNewsPage() {
             )}
           </div>
 
-          {/* NEWS CONTENT */}
+          {/* CONTENT */}
           <div style={{ marginBottom: "22px" }}>
-            <label style={labelStyle}>News Content</label>
+            <label style={labelStyle}>
+              {postType === "article" ? "Article Content" : "News Content"}
+            </label>
 
             <textarea
               value={content}
               onChange={(e) => setContent(e.target.value)}
-              placeholder="Write your news article..."
+              placeholder={
+                postType === "article"
+                  ? "Write your article..."
+                  : "Write your news article..."
+              }
               rows={12}
               required
               style={inputStyle}
@@ -892,7 +943,7 @@ export default function AddNewsPage() {
               color: "#555",
             }}
           >
-            📅 Date will be added automatically when the news is created.
+            📅 Date will be added automatically when the post is created.
           </div>
 
           {/* MESSAGE */}
@@ -931,7 +982,11 @@ export default function AddNewsPage() {
               opacity: loading ? 0.7 : 1,
             }}
           >
-            {loading ? "Publishing..." : "Publish News"}
+            {loading
+              ? "Publishing..."
+              : postType === "article"
+                ? "Publish Article"
+                : "Publish News"}
           </button>
         </form>
       </div>

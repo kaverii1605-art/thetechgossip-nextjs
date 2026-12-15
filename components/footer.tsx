@@ -4,7 +4,7 @@ import { FaFacebookF, FaLinkedinIn, FaInstagram, FaTwitter } from "react-icons/f
 
 export default function Footer() {
   return (
-    <footer className="mt-10 border-t border-[#DCEAF3] bg-[#F0F6FA]">
+    <footer className="mt-0 border-t border-[#DCEAF3] bg-[#F0F6FA]">
       <div className="mx-auto grid max-w-[1740px] gap-10 px-5 py-14 md:grid-cols-[1.15fr_1fr_0.9fr] md:px-8 md:py-16">
         <div className="min-w-0">
           <Link href="/"><Image src="/images/thetechgossip-logo.png" alt="TheTechGossip" width={420} height={110} className="h-auto w-[260px]" /></Link>
@@ -26,12 +26,12 @@ export default function Footer() {
           <div className="mt-7 flex flex-col gap-5 text-base font-semibold text-slate-600"><Link href="/contact" className="hover:text-[#087BC1]">Contact Us</Link><Link href="/resources" className="hover:text-[#087BC1]">Resources</Link><Link href="/contact" className="hover:text-[#087BC1]">Advertise With Us</Link></div>
         </div>
       </div>
-      <div className="border-t border-[#C9DDEB]">
+      {/* <div className="border-t border-[#C9DDEB]">
         <div className="mx-auto flex max-w-[1740px] flex-col justify-between gap-4 px-5 py-5 text-xs font-medium text-slate-500 md:flex-row md:items-center md:px-8">
           <div className="flex flex-wrap gap-x-6 gap-y-2"><Link href="/contact" className="hover:text-[#087BC1]">Terms of Use</Link><Link href="/contact" className="hover:text-[#087BC1]">Privacy Policy</Link><Link href="/contact" className="hover:text-[#087BC1]">Copyright Policy</Link><Link href="/contact" className="hover:text-[#087BC1]">Cookie Policy</Link><Link href="/contact" className="hover:text-[#087BC1]">Unsubscribe</Link></div>
           <p>© {new Date().getFullYear()} TheTechGossip. All rights reserved.</p>
         </div>
-      </div>
+      </div> */}
     </footer>
   );
 }

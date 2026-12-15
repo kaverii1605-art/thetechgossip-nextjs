@@ -11,7 +11,6 @@ type Resource = {
 
 const publicDir = path.join(process.cwd(), "public");
 
-// Read all index.html files inside the public folder.
 async function findLandingPages(
   directory: string
 ): Promise<Resource[]> {
@@ -30,14 +29,11 @@ async function findLandingPages(
   for (const entry of entries) {
     const fullPath = path.join(directory, entry.name);
 
-    // Search inside subfolders.
     if (entry.isDirectory()) {
       resources.push(...(await findLandingPages(fullPath)));
       continue;
     }
 
-    // Only include index.html files.
-    // lp.html and other HTML files will be ignored.
     if (
       !entry.isFile() ||
       entry.name.toLowerCase() !== "index.html"
@@ -55,7 +51,6 @@ async function findLandingPages(
 
     const folder = path.dirname(fullPath);
 
-    // Read meta tag values.
     const getMeta = (key: string) => {
       const tags = html.match(/<meta\b[^>]*>/gi) ?? [];
 
@@ -79,7 +74,6 @@ async function findLandingPages(
       return "";
     };
 
-    // Get page title.
     const titleMatch = html.match(
       /<title\b[^>]*>([\s\S]*?)<\/title>/i
     );
@@ -90,7 +84,6 @@ async function findLandingPages(
       titleMatch?.[1]?.replace(/<[^>]*>/g, "").trim() ||
       path.basename(folder);
 
-    // Get an HTML attribute value.
     const getAttribute = (
       tag: string,
       attribute: string
@@ -110,10 +103,8 @@ async function findLandingPages(
       return match?.[1]?.trim() || "";
     };
 
-    // Find all image tags in index.html.
     const imageTags = html.match(/<img\b[^>]*>/gi) ?? [];
 
-    // 1. Prefer images identified as banner or hero.
     const mainBanner = imageTags.find((tag) => {
       const className = getAttribute(tag, "class");
       const id = getAttribute(tag, "id");
@@ -125,11 +116,9 @@ async function findLandingPages(
       );
     });
 
-    // 2. Check metadata images.
     const resourceImage = getMeta("resource-image");
     const ogImage = getMeta("og:image");
 
-    // 3. Find the first image that is not a logo or icon.
     const fallbackImage = imageTags.find((tag) => {
       const src = getAttribute(tag, "src");
       const alt = getAttribute(tag, "alt");
@@ -144,41 +133,32 @@ async function findLandingPages(
       );
     });
 
-    // 4. Use the first available image if no other match exists.
     const firstImage = imageTags[0];
 
-    // 5. Look for an inline CSS background image.
     const backgroundMatch = html.match(
       /background(?:-image)?\s*:\s*url\(\s*["']?([^"')]+)["']?\s*\)/i
     );
 
-    // Select the image.
     const imageValue =
       (mainBanner ? getAttribute(mainBanner, "src") : "") ||
       resourceImage ||
       ogImage ||
-      (fallbackImage
-        ? getAttribute(fallbackImage, "src")
-        : "") ||
+      (fallbackImage ? getAttribute(fallbackImage, "src") : "") ||
       (firstImage ? getAttribute(firstImage, "src") : "") ||
       backgroundMatch?.[1]?.trim() ||
       "";
 
-    // Resolve the image URL.
     let image: string | null = null;
 
     if (imageValue) {
       if (/^https?:\/\//i.test(imageValue)) {
-        // External image URL.
         image = imageValue;
       } else if (
         imageValue.startsWith("/") &&
         !imageValue.startsWith("//")
       ) {
-        // Image path from the public folder.
         image = imageValue;
       } else if (!imageValue.startsWith("data:")) {
-        // Relative image path from the index.html folder.
         const cleanPath = imageValue.split(/[?#]/)[0];
         const imagePath = path.resolve(folder, cleanPath);
 
@@ -187,7 +167,6 @@ async function findLandingPages(
           imagePath
         );
 
-        // Make sure the image is inside the public folder.
         if (
           relativeImagePath &&
           !relativeImagePath.startsWith("..") &&
@@ -209,7 +188,6 @@ async function findLandingPages(
       }
     }
 
-    // Create the landing page URL.
     const relativePath = path
       .relative(publicDir, fullPath)
       .split(path.sep)
@@ -227,92 +205,222 @@ async function findLandingPages(
 }
 
 export default async function ResourcesPage() {
-  // Search all folders inside public.
   const resources = (
     await findLandingPages(publicDir)
   ).sort((a, b) => a.title.localeCompare(b.title));
 
   return (
-    <main className="min-h-screen bg-[#f5f8fa] px-5 py-14 md:px-10">
-      <div className="mx-auto max-w-[1200px]">
+    <main className="min-h-screen bg-white text-[#172A3A]">
 
-        {/* Page Heading */}
-        <div className="mb-10 text-center">
-          <p className="mb-3 text-sm font-semibold uppercase tracking-[3px] text-[#087BC1]">
-            Explore & Learn
+      {/* EDITORIAL HERO */}
+      {/* <section className="border-b border-[#E7EDF3] bg-[#F2F7FC]">
+        <div className="mx-auto max-w-[1280px] px-5 py-5 md:px-10 md:py-10">
+
+          <div className="grid items-end gap-8 md:grid-cols-2">
+
+            <div>
+              <p className="mb-5 text-xs font-bold uppercase tracking-[4px] text-[#087BC1]">
+                TheTechGossip / Resources
+              </p>
+
+              <h1 className="max-w-xl text-4xl font-extrabold leading-[1.12] tracking-tight text-[#102B50] md:text-6xl">
+                Knowledge that
+                <span className="block text-[#087BC1]">
+                  moves business forward.
+                </span>
+              </h1>
+            </div>
+
+            <div className="md:pb-2">
+              <p className="max-w-lg text-base leading-8 text-[#64748B] md:text-lg">
+                Discover valuable resources, practical insights and
+                information covering technology, marketing and
+                digital business.
+              </p>
+
+              <div className="mt-6 flex items-center gap-4">
+                <span className="h-[2px] w-10 bg-[#087BC1]" />
+                <span className="text-sm font-semibold text-[#102B50]">
+                  Explore our collection
+                </span>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+      </section> */}
+
+      {/* RESOURCE COLLECTION */}
+      <section className="mx-auto max-w-[1280px] px-5 py-7 md:px-10 md:py-10">
+
+        {/* SECTION HEADER */}
+        <div className="mb-10 flex flex-wrap items-end justify-between gap-5 border-b border-[#E5EAF0] pb-6">
+
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[3px] text-[#087BC1]">
+              Browse & Discover
+            </p>
+
+            <h2 className="mt-3 text-2xl font-bold text-[#102B50] md:text-3xl">
+              Latest Resources
+            </h2>
+          </div>
+
+          <p className="text-sm font-medium text-[#64748B]">
+            {resources.length} resources
           </p>
 
-          <h1 className="text-3xl font-bold text-[#172A3A] md:text-4xl">
-            Resources
-          </h1>
-
-          <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-gray-500 md:text-base">
-            Discover useful resources, insights and information to support your business.
-          </p>
         </div>
 
-        {/* Resource Cards */}
         {resources.length > 0 ? (
-          <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-3">
-            {resources.map((resource) => (
+
+          <div className="grid grid-cols-1 gap-x-8 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
+
+            {resources.map((resource, index) => (
+
               <Link
                 key={resource.href}
                 href={resource.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group block"
+                className={`group block ${
+                  index === 0 ? "md:col-span-2" : ""
+                }`}
               >
-                <article className="flex h-full flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
 
-                  {/* Resource Image */}
-                  <div className="h-[210px] overflow-hidden bg-[#edf2f5]">
+                <article>
+
+                  {/* IMAGE */}
+                  <div
+                    className={`relative overflow-hidden bg-[#EAF1F8] ${
+                      index === 0
+                        ? "aspect-[16/8]"
+                        : "aspect-[16/10]"
+                    }`}
+                  >
+
                     {resource.image ? (
                       <img
                         src={resource.image}
                         alt={resource.title}
-                        className="h-full w-full object-fill transition-transform duration-500 group-hover:scale-105"
+                        loading={index === 0 ? "eager" : "lazy"}
+                        className="h-full w-full object-fill transition-transform duration-700 group-hover:scale-105"
                       />
                     ) : (
-                      <div className="flex h-full items-center justify-center px-5 text-center text-lg font-semibold text-[#285174]">
+                      <div className="flex h-full items-center justify-center bg-gradient-to-br from-[#E7F3FB] to-[#D5E8F7] px-6 text-center text-xl font-bold text-[#285174]">
                         {resource.title}
                       </div>
                     )}
-                  </div>
 
-                  {/* Resource Content */}
-                  <div className="flex flex-1 flex-col p-6">
-                    <span className="mb-3 text-xs font-semibold uppercase tracking-wider text-[#087BC1]">
-                      Resource
-                    </span>
+                    <div className="absolute inset-0 bg-[#102B50]/0 transition-colors duration-300 group-hover:bg-[#102B50]/10" />
 
-                    <h2 className="text-lg font-bold leading-snug text-[#172A3A] transition-colors group-hover:text-[#087BC1]">
-                      {resource.title}
-                    </h2>
-
-                    <p className="mt-3 text-sm leading-6 text-gray-500">
-                      Explore this resource to discover valuable information and insights.
-                    </p>
-
-                    <div className="mt-auto pt-6">
-                      <span className="inline-flex items-center gap-2 text-sm font-semibold text-[#087BC1] transition-all group-hover:gap-3">
-                        Explore Resource
-                        <span>→</span>
+                    <div className="absolute left-5 top-5">
+                      <span className="bg-white px-4 py-2 text-[10px] font-bold uppercase tracking-[2px] text-[#087BC1]">
+                        Resource
                       </span>
                     </div>
+
+                    <div className="absolute bottom-5 right-5 flex h-11 w-11 items-center justify-center rounded-full bg-white text-xl text-[#087BC1] opacity-0 shadow-md transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100">
+                      ↗
+                    </div>
+
+                  </div>
+
+                  {/* TEXT */}
+                  <div className="pt-5">
+
+                    <div className="mb-3 flex items-center gap-3">
+                      <span className="text-xs font-bold text-[#087BC1]">
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
+
+                      <span className="h-px w-8 bg-[#D8E5F0]" />
+
+                      <span className="text-[10px] font-bold uppercase tracking-[2px] text-[#8795A6]">
+                        TheTechGossip
+                      </span>
+                    </div>
+
+                    <h3
+                      className={`font-bold leading-snug text-[#102B50] transition-colors group-hover:text-[#087BC1] ${
+                        index === 0
+                          ? "max-w-2xl text-2xl md:text-3xl"
+                          : "text-xl"
+                      }`}
+                    >
+                      {resource.title}
+                    </h3>
+
+                    <div className="mt-4 flex items-center justify-between border-t border-[#E7EDF3] pt-4">
+
+                      <span className="text-sm text-[#64748B]">
+                        Explore this resource
+                      </span>
+
+                      <span className="text-lg text-[#087BC1] transition-transform group-hover:translate-x-2">
+                        →
+                      </span>
+
+                    </div>
+
                   </div>
 
                 </article>
+
               </Link>
+
             ))}
+
           </div>
+
         ) : (
-          /* Empty State */
-          <p className="py-16 text-center text-gray-500">
-            No resources found.
-          </p>
+
+          <div className="py-24 text-center">
+
+            <h3 className="text-2xl font-bold text-[#102B50]">
+              Resources Coming Soon
+            </h3>
+
+            <p className="mt-3 text-sm text-[#64748B]">
+              New resources will be available here soon.
+            </p>
+
+          </div>
+
         )}
 
-      </div>
+      </section>
+
+      {/* BOTTOM CTA */}
+      {/* <section className="bg-[#102B50]">
+        <div className="mx-auto max-w-[1280px] px-5 py-12 md:px-10 md:py-16">
+
+          <div className="flex flex-col justify-between gap-5 md:flex-row md:items-center">
+
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[3px] text-[#73BDEB]">
+                Stay Informed
+              </p>
+
+              <h2 className="mt-3 text-2xl font-bold text-white md:text-3xl">
+                Explore ideas. Discover insights.
+              </h2>
+            </div>
+
+            <Link
+              href="/news"
+              className="inline-flex w-fit items-center gap-3 border border-white/40 px-6 py-3 text-sm font-semibold text-white transition-colors hover:border-white hover:bg-white hover:text-[#102B50]"
+            >
+              Read Latest News
+              <span>→</span>
+            </Link>
+
+          </div>
+
+        </div>
+      </section> */}
+
     </main>
   );
 }
