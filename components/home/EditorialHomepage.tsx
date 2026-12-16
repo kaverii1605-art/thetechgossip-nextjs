@@ -420,18 +420,36 @@ export default function EditorialHomepage() {
                 </div>
               </article>
 
-              <div className="mt-16">
-                <SectionTitle
-                  title="More Latest News"
-                  subtitle="The latest updates from across technology and business"
-                />
+             
+<div className="mt-16">
+  <SectionTitle
+    title="More Latest News"
+    subtitle="The latest updates from across technology and business"
+  />
 
-                <div className="grid gap-7 sm:grid-cols-2 xl:grid-cols-3">
-                  {groups.latest.slice(0, 3).map((post) => (
-                    <ArticleCard key={post.id} post={post} />
-                  ))}
-                </div>
-              </div>
+  {groups.latest.length > 0 ? (
+    <div className="news-marquee overflow-hidden">
+      <div className="news-marquee-track flex w-max gap-7">
+        {[...groups.latest.slice(0, 6), ...groups.latest.slice(0, 6)].map(
+          (post, index) => (
+            <div
+              key={`${post.id}-${index}`}
+              className="w-[280px] shrink-0 sm:w-[320px]"
+              aria-hidden={index >= groups.latest.slice(0, 6).length}
+            >
+              <ArticleCard post={post} />
+            </div>
+          )
+        )}
+      </div>
+    </div>
+  ) : (
+    <p className="py-8 text-sm text-slate-500">
+      No news available yet.
+    </p>
+  )}
+</div>
+
             </div>
 
             <ResourceSidebar />

@@ -35,6 +35,44 @@ img { max-width: 100%; }
 @keyframes newsFadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
 .news-reveal { animation: newsFadeUp 600ms ease both; }
 
-@media (prefers-reduced-motion: reduce) {
+/* @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+} */
+
+
+/* Continuous right-to-left news carousel */
+
+/* Continuous right-to-left news carousel */
+@keyframes news-marquee-scroll {
+  0% {
+    transform: translateX(0);
+  }
+
+  100% {
+    transform: translateX(-50%);
+  }
 }
+
+.news-marquee {
+  width: 100%;
+  overflow: hidden;
+}
+
+.news-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: news-marquee-scroll 35s linear infinite;
+  will-change: transform;
+}
+
+.news-marquee:hover .news-marquee-track {
+  animation-play-state: paused;
+}
+
+/* Keep the carousel moving even when reduced motion is enabled */
+@media (prefers-reduced-motion: reduce) {
+  .news-marquee-track {
+    animation: news-marquee-scroll 35s linear infinite !important;
+  }
+}
+
