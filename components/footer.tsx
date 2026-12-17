@@ -18,7 +18,7 @@ export default function Footer() {
           <p className="mt-3 max-w-sm leading-7 text-slate-600">Explore our network of industry-focused publications and platforms.</p>
           <div className="mt-6 grid grid-cols-2 gap-x-5 gap-y-4 text-sm font-semibold text-slate-700">
             <a href="https://b2btechbyte.com" target="_blank" rel="noreferrer" className="hover:text-[#087BC1]">B2B Tech Byte</a>
-            <a href="https://thetechgossip.com" target="_blank" rel="noreferrer" className="hover:text-[#087BC1]">TheTechGossip</a>
+            {/* <a href="https://thetechgossip.com" target="_blank" rel="noreferrer" className="hover:text-[#087BC1]">TheTechGossip</a> */}
           </div>
         </div>
         <div className="border-l-0 border-slate-300 md:border-l md:pl-10">

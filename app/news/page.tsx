@@ -93,6 +93,122 @@ const categoryLabels: Record<string, string> = {
   sourcing: "Sourcing",
 };
 
+type CategoryGroup = {
+  name: string;
+  shortName: string;
+  categories: {
+    value: string;
+    label: string;
+  }[];
+};
+
+const categoryGroups: CategoryGroup[] = [
+  {
+    name: "TheTechGossip Radar",
+    shortName: "Radar",
+    categories: [
+      { value: "commerce-sales", label: "Commerce & Sales" },
+      { value: "affiliate-marketing-management", label: "Affiliate Marketing & Management" },
+      { value: "channel-partner-local-marketing", label: "Channel, Partner & Local Marketing" },
+      { value: "conversational-intelligence", label: "Conversational Intelligence" },
+      { value: "demand-generation", label: "Demand Generation" },
+      { value: "ecommerce", label: "Ecommerce" },
+      { value: "retail-proximity-iot-marketing", label: "Retail, Proximity & IoT Marketing" },
+      { value: "predictive-analytics", label: "Predictive Analytics" },
+      { value: "content-experience", label: "Content & Experience" },
+      { value: "chatbots-conversational-ai", label: "Chatbots & Conversational AI" },
+      { value: "cm-webexperience", label: "CMS & Web Experience Management" },
+      { value: "customer-engagement", label: "Customer Engagement" },
+      { value: "content-marketing", label: "Content Marketing" },
+      { value: "mobile-apps", label: "Mobile Apps" },
+      { value: "digital-asset-management", label: "Digital Asset Management" },
+      { value: "email-marketing", label: "Email Marketing" },
+      { value: "intreactive-content", label: "Interactive Content" },
+      { value: "marketing-automation", label: "Marketing Automation" },
+      { value: "marketing-technology", label: "Marketing Technology" },
+      { value: "seo", label: "SEO" },
+      { value: "data-management", label: "Data Management" },
+      { value: "audience-marketingdata", label: "Audience/Marketing Data & Data Enhancement" },
+      { value: "business-customerintelligence", label: "Business/Customer Intelligence & Data Science" },
+      { value: "customer-data-platform", label: "Customer Data Platform" },
+      { value: "data-analytics", label: "Data Analytics" },
+      { value: "dmp", label: "DMP" },
+      { value: "ipass-cloud-data-integration", label: "iPaaS, Cloud/Data Integration & Tag Management" },
+    ],
+  },
+  {
+    name: "TheTechGossip Insights",
+    shortName: "Insights",
+    categories: [
+      { value: "marketing", label: "Advertising & Promotion" },
+      { value: "adtech", label: "Adtech" },
+      { value: "digital-marketing", label: "Digital Marketing" },
+      { value: "digital-advertising", label: "Digital Advertising" },
+      { value: "display-programatic-advertising", label: "Display & Programmatic Advertising" },
+      { value: "mobile-advertising", label: "Mobile Advertising" },
+      { value: "mobile-marketing", label: "Mobile Marketing" },
+      { value: "native-content-advertising", label: "Native/Content Advertising" },
+      { value: "ppc", label: "PPC" },
+      { value: "pr", label: "PR" },
+      { value: "performane-marketing", label: "Performance Marketing" },
+      { value: "search-social-advertising", label: "Search & Social Advertising" },
+      { value: "video-advertising", label: "Video Advertising" },
+      { value: "customer-experience", label: "Interviews" },
+      { value: "social-realtionship", label: "Social & Relationships" },
+      { value: "abm", label: "ABM" },
+      { value: "advocacy-loyalty-referrals", label: "Advocacy, Loyalty & Referrals" },
+      { value: "crm", label: "CRM" },
+      { value: "insurance", label: "Insurance" },
+      { value: "customer-experience-service-success", label: "Customer Experience, Service & Success" },
+      { value: "events-meetings-webinar", label: "Events, Meetings & Webinars" },
+      { value: "influencers", label: "Influencers" },
+      { value: "socialmeida-marketing", label: "Social Media Marketing & Monitoring" },
+      { value: "market-intelligence", label: "Market Intelligence" },
+      { value: "banking", label: "Banking" },
+      { value: "payments", label: "Payments" },
+      { value: "security", label: "Security" },
+      { value: "blockchain", label: "Blockchain" },
+      { value: "investments", label: "Investments" },
+      { value: "crowdfunding", label: "Crowdfunding" },
+    ],
+  },
+  {
+    name: "AI Compass",
+    shortName: "AI Compass",
+    categories: [
+      { value: "ai", label: "AI" },
+      { value: "machine-learning", label: "Machine Learning" },
+      { value: "hr-technology", label: "HR Technology" },
+      { value: "advertising-promotion", label: "Advertising & Promotion" },
+      { value: "automation", label: "Automation" },
+      { value: "organization-development", label: "Organization & Development" },
+      { value: "technology", label: "Technology" },
+      { value: "information-technology", label: "Information Technology" },
+      { value: "trend-based", label: "Trend Based" },
+      { value: "account-based-marketing", label: "Account Based Marketing" },
+      { value: "privacy-regulations", label: "Privacy and Regulations" },
+      { value: "apps-for-business", label: "Apps for Business" },
+      { value: "b2b-data", label: "B2B Data" },
+      { value: "behavioural-marketing", label: "Behavioral Marketing" },
+      { value: "brand-safety", label: "Brand Safety" },
+      { value: "cyber-security", label: "Cyber Security" },
+      { value: "platform", label: "Platforms" },
+      { value: "Whitepapers", label: "Whitepapers" },
+      { value: "people-based-marketing", label: "People-Based Marketing" },
+      { value: "content-advertising", label: "Content Advertising" },
+      { value: "sales-analytics", label: "Sales Analytics" },
+      { value: "sales-automation-enablement", label: "Sales Automation, Enablement & Intelligence" },
+      { value: "social-commerce", label: "Social Commerce" },
+      { value: "ebooks", label: "Ebooks" },
+      { value: "sass", label: "Sass" },
+      { value: "healthtech", label: "Healthtech" },
+      { value: "resources", label: "Resources" },
+      { value: "networking", label: "Networking" },
+      { value: "sourcing", label: "Sourcing" },
+    ],
+  },
+];
+
 function getCategoryLabel(value: string): string {
   if (categoryLabels[value]) {
     return categoryLabels[value];
@@ -154,6 +270,7 @@ type NewsPageProps = {
     q?: string;
     category?: string;
     limit?: string;
+    group?: string;
   }>;
 };
 
@@ -162,6 +279,7 @@ export default async function NewsPage({ searchParams }: NewsPageProps) {
 
   const query = (params.q ?? "").trim();
   const selectedCategory = params.category ?? "all";
+  const selectedGroup = params.group ?? "";
 
   // Start with 9 articles and allow 9 more per click.
   const parsedLimit = Number(params.limit ?? 9);
@@ -173,11 +291,9 @@ export default async function NewsPage({ searchParams }: NewsPageProps) {
   const posts = await getPosts();
 
   // Build the category filter from categories in the database.
-  const categories = Array.from(
-    new Set(posts.map((post) => post.category).filter(Boolean))
-  ).sort((a, b) =>
-    getCategoryLabel(a).localeCompare(getCategoryLabel(b))
-  );
+  const categories = categoryGroups.flatMap((group) =>
+  group.categories
+);
 
   // Apply both the category and keyword filters.
   const filteredPosts = posts.filter((post) => {
@@ -203,22 +319,26 @@ export default async function NewsPage({ searchParams }: NewsPageProps) {
   const hasMore = visiblePosts.length < filteredPosts.length;
 
   function buildUrl(options: {
-    q?: string;
-    category?: string;
-    limit?: number;
-  }) {
-    const q = options.q ?? query;
-    const category = options.category ?? selectedCategory;
-    const nextLimit = options.limit ?? 9;
+  q?: string;
+  category?: string;
+  limit?: number;
+  group?: string;
+}) {
+  const q = options.q ?? query;
+  const category = options.category ?? selectedCategory;
+  const nextLimit = options.limit ?? 9;
+  const group = options.group ?? selectedGroup;
 
-    const search = new URLSearchParams();
+  const search = new URLSearchParams();
 
-    if (q) search.set("q", q);
-    if (category !== "all") search.set("category", category);
-    search.set("limit", String(nextLimit));
+  if (q) search.set("q", q);
+  if (category !== "all") search.set("category", category);
+  if (group) search.set("group", group);
 
-    return `/news?${search.toString()}`;
-  }
+  search.set("limit", String(nextLimit));
+
+  return `/news?${search.toString()}`;
+}
 
   return (
     <main className="min-h-screen bg-[#f8fafc]">
@@ -296,44 +416,80 @@ export default async function NewsPage({ searchParams }: NewsPageProps) {
         </form>
 
         {/* Category filters */}
-        <div className="mt-7">
-          <p className="mb-3 text-sm font-semibold text-gray-700">
-            Browse by category
-          </p>
+{/* Compact Category Navigation */}
+<div className="mt-6 mb-8">
+  <div className="mb-3">
+    <p className="text-sm font-semibold text-[#071b49]">
+      Explore Topics
+    </p>
+  </div>
 
-          <div className="flex flex-wrap gap-2">
-            <Link
-              href={buildUrl({
-                category: "all",
-                limit: 9,
-              })}
-              className={`rounded-full border px-4 py-2 text-sm font-semibold transition-colors ${
-                selectedCategory === "all"
-                  ? "border-[#087BC1] bg-[#087BC1] text-white"
-                  : "border-gray-200 bg-white text-gray-600 hover:border-[#087BC1] hover:text-[#087BC1]"
-              }`}
-            >
-              All News
-            </Link>
+  {/* Category Group Tabs */}
+  <div className="flex flex-wrap items-center gap-2 border-b border-gray-200 pb-3">
+    <Link
+      href={buildUrl({ category: "all", group: "", limit: 9 })}
+      className={`rounded-lg px-4 py-2 text-sm font-semibold transition ${
+        !selectedGroup
+          ? "bg-[#087BC1] text-white"
+          : "bg-white text-gray-600 hover:bg-blue-50 hover:text-[#087BC1]"
+      }`}
+    >
+      All Topics
+    </Link>
 
-            {categories.map((category) => (
-              <Link
-                key={category}
-                href={buildUrl({
-                  category,
-                  limit: 9,
-                })}
-                className={`rounded-full border px-4 py-2 text-sm font-semibold transition-colors ${
-                  selectedCategory === category
-                    ? "border-[#087BC1] bg-[#087BC1] text-white"
-                    : "border-gray-200 bg-white text-gray-600 hover:border-[#087BC1] hover:text-[#087BC1]"
-                }`}
-              >
-                {getCategoryLabel(category)}
-              </Link>
-            ))}
-          </div>
-        </div>
+    {categoryGroups.map((group, index) => {
+      const groupId = ["radar", "insights", "ai-compass"][index];
+
+      return (
+        <Link
+          key={groupId}
+          href={buildUrl({
+            group: groupId,
+            category: "all",
+            limit: 9,
+          })}
+          className={`rounded-lg px-4 py-2 text-sm font-semibold transition ${
+            selectedGroup === groupId
+              ? "bg-[#087BC1] text-white"
+              : "bg-white text-gray-600 hover:bg-blue-50 hover:text-[#087BC1]"
+          }`}
+        >
+          {group.shortName}
+        </Link>
+      );
+    })}
+  </div>
+
+  {/* Show only the selected group's categories */}
+  {selectedGroup && (() => {
+    const groupIndex = ["radar", "insights", "ai-compass"].indexOf(selectedGroup);
+    const activeGroup = categoryGroups[groupIndex];
+
+    if (!activeGroup) return null;
+
+    return (
+      <div className="mt-3 flex flex-wrap gap-2">
+        {activeGroup.categories.map((category) => (
+          <Link
+            key={category.value}
+            href={buildUrl({
+              category: category.value,
+              group: selectedGroup,
+              limit: 9,
+            })}
+            className={`rounded-full border px-3 py-1.5 text-xs font-medium transition ${
+              selectedCategory === category.value
+                ? "border-[#087BC1] bg-[#087BC1] text-white"
+                : "border-gray-200 bg-white text-gray-600 hover:border-[#087BC1] hover:bg-blue-50 hover:text-[#087BC1]"
+            }`}
+          >
+            {category.label}
+          </Link>
+        ))}
+      </div>
+    );
+  })()}
+</div>
 
         {/* Results heading */}
         <div className="mt-10 flex flex-wrap items-end justify-between gap-3 border-b border-gray-200 pb-4">
