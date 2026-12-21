@@ -14,6 +14,7 @@ type Post = {
   content?: string | null;
   slug: string;
   createdAt: string;
+  publishedAt: string;
   author?: string | null;
   postType: string;
 };
@@ -170,7 +171,7 @@ function ArticleCard({
 
         <p className="mt-3 text-xs font-medium text-slate-400">
           {post.author ? `By ${post.author}  ·  ` : ""}
-          {dateLabel(post.createdAt)}
+          {dateLabel(post.publishedAt || post.createdAt)}
         </p>
       </div>
     </article>
@@ -316,12 +317,17 @@ export default function EditorialHomepage() {
   }, []);
 
   const groups = useMemo(() => {
-    const isArticle = (post: Post) =>
-      post.postType?.trim().toLowerCase() === "article" ||
-      post.category?.trim().toLowerCase() === "articles";
 
-    const newsPosts = posts.filter((post) => !isArticle(post));
-    const articlePosts = posts.filter(isArticle);
+   const isArticle = (post: Post) =>
+  post.postType?.trim().toLowerCase() === "article";
+
+const newsPosts = posts.filter(
+  (post) =>
+    !isArticle(post) &&
+    post.postType?.trim().toLowerCase() === "news"
+);
+
+const articlePosts = posts.filter(isArticle);
 
     const findGroup = (source: Post[], terms: string[]) =>
       source.filter((post) =>
@@ -348,16 +354,22 @@ export default function EditorialHomepage() {
       "technology",
     ]);
 
-    return {
-      news: newsPosts,
-      articles: articlePosts,
-      latest: newsPosts.slice(0, 6),
-      moreArticles: articlePosts.slice(3, 7),
-      daily: insight.slice(0, 4),
-      blogs: blog.slice(0, 3),
-      press: press.slice(0, 3),
-      interviews: interviews.slice(0, 3),
-    };
+   const latestNewsByUploadDate = [...newsPosts].sort(
+  (a, b) =>
+    new Date(b.createdAt).getTime() -
+    new Date(a.createdAt).getTime()
+);
+
+return {
+  news: newsPosts,
+  articles: articlePosts,
+  latest: latestNewsByUploadDate,
+  moreArticles: articlePosts.slice(3, 7),
+  daily: insight.slice(0, 4),
+  blogs: blog.slice(0, 3),
+  press: press.slice(0, 3),
+  interviews: interviews.slice(0, 3),
+};
   }, [posts]);
 
   const featured = groups.news[0];
@@ -408,7 +420,7 @@ export default function EditorialHomepage() {
                   <p className="mt-8 text-sm text-slate-500">
                     By {featured.author || "Admin"}
                     <span className="mx-2 text-slate-300">|</span>
-                    {dateLabel(featured.createdAt)}
+                    {dateLabel(featured.publishedAt || featured.createdAt)}
                   </p>
 
                   <Link
@@ -430,17 +442,17 @@ export default function EditorialHomepage() {
   {groups.latest.length > 0 ? (
     <div className="news-marquee overflow-hidden">
       <div className="news-marquee-track flex w-max gap-7">
-        {[...groups.latest.slice(0, 6), ...groups.latest.slice(0, 6)].map(
-          (post, index) => (
-            <div
-              key={`${post.id}-${index}`}
-              className="w-[280px] shrink-0 sm:w-[320px]"
-              aria-hidden={index >= groups.latest.slice(0, 6).length}
-            >
-              <ArticleCard post={post} />
-            </div>
-          )
-        )}
+{[...groups.latest, ...groups.latest].map(
+  (post, index) => (
+    <div
+      key={`${post.id}-${index}`}
+      className="w-[280px] shrink-0 sm:w-[320px]"
+      aria-hidden={index >= groups.latest.length}
+    >
+      <ArticleCard post={post} />
+    </div>
+  )
+)}
       </div>
     </div>
   ) : (

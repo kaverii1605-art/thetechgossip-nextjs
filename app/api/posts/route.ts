@@ -1,4 +1,3 @@
-
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
@@ -10,7 +9,7 @@ export async function GET() {
         published: true,
       },
       orderBy: {
-        createdAt: "desc",
+        publishedAt: "desc",
       },
     });
 
@@ -40,6 +39,7 @@ export async function POST(request: Request) {
       featured,
       published,
       postType,
+      publishedAt,
     } = body;
 
     // Validate required fields
@@ -50,6 +50,35 @@ export async function POST(request: Request) {
         },
         { status: 400 }
       );
+    }
+
+    // Validate publication date
+    let publicationDate = new Date();
+
+    if (publishedAt) {
+      if (
+        typeof publishedAt !== "string" ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(publishedAt)
+      ) {
+        return NextResponse.json(
+          { error: "Invalid publication date" },
+          { status: 400 }
+        );
+      }
+
+      publicationDate = new Date(
+        `${publishedAt}T00:00:00.000Z`
+      );
+
+      if (
+        Number.isNaN(publicationDate.getTime()) ||
+        publicationDate.toISOString().slice(0, 10) !== publishedAt
+      ) {
+        return NextResponse.json(
+          { error: "Invalid publication date" },
+          { status: 400 }
+        );
+      }
     }
 
     // Generate slug automatically
@@ -79,6 +108,7 @@ export async function POST(request: Request) {
         featured: featured ?? false,
         published: published ?? true,
         postType: normalizedPostType,
+        publishedAt: publicationDate,
       },
     });
 

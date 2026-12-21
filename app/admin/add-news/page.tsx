@@ -159,6 +159,10 @@ export default function AddNewsPage() {
   const [categorySearch, setCategorySearch] = useState("");
   const [content, setContent] = useState("");
 
+  const [publishedAt, setPublishedAt] = useState(
+  new Date().toLocaleDateString("en-CA")
+);
+
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
 
@@ -294,17 +298,18 @@ export default function AddNewsPage() {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({
-          heading,
-          subHeading,
-          slug,
-          category: finalCategory,
-          image: imagePath,
-          content,
-          featured: false,
-          published: true,
-          postType,
-        }),
+       body: JSON.stringify({
+  heading,
+  subHeading,
+  slug,
+  category: finalCategory,
+  image: imagePath,
+  content,
+  featured: false,
+  published: true,
+  postType,
+  publishedAt,
+}),
       });
 
       const data = await response.json();
@@ -934,18 +939,30 @@ export default function AddNewsPage() {
           </div>
 
           {/* AUTOMATIC DATE */}
-          <div
-            style={{
-              marginBottom: "25px",
-              padding: "12px 15px",
-              background: "#f4f7fb",
-              borderRadius: "6px",
-              color: "#555",
-            }}
-          >
-            📅 Date will be added automatically when the post is created.
-          </div>
+          {/* PUBLICATION DATE */}
+<div style={{ marginBottom: "25px" }}>
+  <label style={labelStyle}>
+    Publication Date
+  </label>
 
+  <input
+    type="date"
+    value={publishedAt}
+    onChange={(e) => setPublishedAt(e.target.value)}
+    required
+    style={inputStyle}
+  />
+
+  <small
+    style={{
+      display: "block",
+      marginTop: "7px",
+      color: "#777",
+    }}
+  >
+    Select the original date when this news or article was published.
+  </small>
+</div>
           {/* MESSAGE */}
           {message && (
             <div

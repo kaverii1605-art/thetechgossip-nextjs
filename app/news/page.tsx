@@ -566,7 +566,7 @@ export default async function NewsPage({ searchParams }: NewsPageProps) {
               <span className="text-gray-300">|</span>
 
               <span className="text-xs text-gray-500">
-                {formatDate(post.createdAt)}
+                {formatDate(post.publishedAt)}
               </span>
 
               <span className="text-xs text-gray-500">
