@@ -226,9 +226,14 @@ async function getPosts() {
       published: true,
       postType: "news",
     },
-    orderBy: {
-      createdAt: "desc",
-    },
+    orderBy: [
+      {
+        publishedAt: "desc",
+      },
+      {
+        createdAt: "desc",
+      },
+    ],
   });
 }
 

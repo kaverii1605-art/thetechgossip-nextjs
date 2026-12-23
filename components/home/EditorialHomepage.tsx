@@ -28,8 +28,10 @@ type Resource = {
 // TheTechGossip brand colors
 const COLORS = {
   navy: "#061C4A",
+  darkTealBlue: "#07547A",
   teal: "#13A29D",
   turquoise: "#0BC6B5",
+  white: "#FFFFFF",
   lightTeal: "#E5F7F5",
   softBackground: "#F5FAF9",
   paleTeal: "#D5F1EE",
@@ -71,7 +73,7 @@ function SectionTitle({
 }) {
   return (
     <div
-      className={`mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-[#DCEAE8] ${
+      className={`mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-[#D5F1EE] ${
         compact ? "pb-3" : "pb-4"
       }`}
     >
@@ -85,17 +87,17 @@ function SectionTitle({
         </h2>
 
         {subtitle && (
-          <p className="mt-1 text-sm text-slate-500 md:text-base">
+          <p className="mt-1 text-sm text-[#52677B] md:text-base">
             {subtitle}
           </p>
         )}
 
-        <span className="mt-3 block h-[4px] w-20 rounded-full bg-[#13A29D]" />
+        <span className="mt-3 block h-[4px] w-20 rounded-full bg-[#0BC6B5]" />
       </div>
 
       <Link
         href={href}
-        className="inline-flex items-center gap-3 rounded-sm bg-[#13A29D] px-5 py-3 text-xs font-extrabold uppercase tracking-wide text-white transition-colors hover:bg-[#061C4A]"
+        className="inline-flex items-center gap-3 rounded-sm bg-[#07547A] px-5 py-3 text-xs font-extrabold uppercase tracking-wide text-white transition-colors hover:bg-[#13A29D]"
       >
         View All <span aria-hidden="true">→</span>
       </Link>
@@ -121,7 +123,7 @@ function ImageFrame({
           className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]"
         />
       ) : (
-        <div className="flex h-full items-center justify-center bg-gradient-to-br from-[#E5F7F5] to-[#D5F1EE] text-3xl font-black text-[#13A29D]">
+        <div className="flex h-full items-center justify-center bg-gradient-to-br from-[#E5F7F5] to-[#D5F1EE] text-3xl font-black text-[#07547A]">
           TG
         </div>
       )}
@@ -152,7 +154,7 @@ function ArticleCard({
       <div className={horizontal ? "min-w-0 py-1" : "pt-4"}>
         <Link
           href={`/news?category=${encodeURIComponent(post.category)}`}
-          className="text-[11px] font-extrabold uppercase tracking-wider text-[#13A29D] transition-colors hover:text-[#061C4A]"
+          className="text-[11px] font-extrabold uppercase tracking-wider text-[#13A29D] transition-colors hover:text-[#07547A]"
         >
           {categoryName(post.category)}
         </Link>
@@ -164,12 +166,12 @@ function ArticleCard({
         </Link>
 
         {!horizontal && (
-          <p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-600">
+          <p className="mt-2 line-clamp-2 text-sm leading-6 text-[#52677B]">
             {excerpt(post, 120)}
           </p>
         )}
 
-        <p className="mt-3 text-xs font-medium text-slate-400">
+        <p className="mt-3 text-xs font-medium text-[#8193A3]">
           {post.author ? `By ${post.author}  ·  ` : ""}
           {dateLabel(post.publishedAt || post.createdAt)}
         </p>
@@ -213,23 +215,23 @@ function ResourceSidebar() {
   }, []);
 
   return (
-    <aside className="min-w-0 border-l border-[#DCEAE8] pl-0 lg:pl-8">
-      <div className="mb-5 flex items-center justify-between gap-3 border-b border-[#DCEAE8] pb-4">
+    <aside className="min-w-0 border-l border-[#D5F1EE] pl-0 lg:pl-8">
+      <div className="mb-5 flex items-center justify-between gap-3 border-b border-[#D5F1EE] pb-4">
         <div>
           <h2 className="text-2xl font-extrabold text-[#061C4A]">
             Resources
           </h2>
 
-          <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-400">
+          <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.16em] text-[#8193A3]">
             Executive Intelligence
           </p>
 
-          <span className="mt-3 block h-[3px] w-12 rounded-full bg-[#13A29D]" />
+          <span className="mt-3 block h-[3px] w-12 rounded-full bg-[#0BC6B5]" />
         </div>
 
         <Link
           href="/resources"
-          className="rounded-sm bg-[#13A29D] px-4 py-3 text-xs font-extrabold text-white transition-colors hover:bg-[#061C4A]"
+          className="rounded-sm bg-[#07547A] px-4 py-3 text-xs font-extrabold text-white transition-colors hover:bg-[#13A29D]"
         >
           VIEW ALL
         </Link>
@@ -240,8 +242,8 @@ function ResourceSidebar() {
           {[1, 2, 3, 4].map((item) => (
             <div key={item} className="animate-pulse">
               <div className="aspect-[16/8] bg-[#E5F7F5]" />
-              <div className="mt-3 h-4 w-3/4 bg-slate-200" />
-              <div className="mt-2 h-3 w-1/2 bg-slate-100" />
+              <div className="mt-3 h-4 w-3/4 bg-[#D5F1EE]" />
+              <div className="mt-2 h-3 w-1/2 bg-[#E5F7F5]" />
             </div>
           ))}
         </div>
@@ -255,7 +257,7 @@ function ResourceSidebar() {
               rel="noopener noreferrer"
               className="group block"
             >
-              <div className="aspect-[16/8] overflow-hidden border border-[#DCEAE8] bg-[#E5F7F5]">
+              <div className="aspect-[16/8] overflow-hidden border border-[#D5F1EE] bg-[#E5F7F5]">
                 {resource.image ? (
                   <img
                     src={resource.image}
@@ -263,7 +265,7 @@ function ResourceSidebar() {
                     className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                   />
                 ) : (
-                  <div className="flex h-full items-center justify-center bg-gradient-to-br from-[#E5F7F5] to-[#D5F1EE] text-lg font-bold text-[#13A29D]">
+                  <div className="flex h-full items-center justify-center bg-gradient-to-br from-[#E5F7F5] to-[#D5F1EE] text-lg font-bold text-[#07547A]">
                     TheTechGossip
                   </div>
                 )}
@@ -276,7 +278,7 @@ function ResourceSidebar() {
           ))}
         </div>
       ) : (
-        <p className="py-6 text-sm text-slate-500">
+        <p className="py-6 text-sm text-[#52677B]">
           No resources available.
         </p>
       )}
@@ -317,17 +319,16 @@ export default function EditorialHomepage() {
   }, []);
 
   const groups = useMemo(() => {
+    const isArticle = (post: Post) =>
+      post.postType?.trim().toLowerCase() === "article";
 
-   const isArticle = (post: Post) =>
-  post.postType?.trim().toLowerCase() === "article";
+    const newsPosts = posts.filter(
+      (post) =>
+        !isArticle(post) &&
+        post.postType?.trim().toLowerCase() === "news"
+    );
 
-const newsPosts = posts.filter(
-  (post) =>
-    !isArticle(post) &&
-    post.postType?.trim().toLowerCase() === "news"
-);
-
-const articlePosts = posts.filter(isArticle);
+    const articlePosts = posts.filter(isArticle);
 
     const findGroup = (source: Post[], terms: string[]) =>
       source.filter((post) =>
@@ -354,22 +355,22 @@ const articlePosts = posts.filter(isArticle);
       "technology",
     ]);
 
-   const latestNewsByUploadDate = [...newsPosts].sort(
-  (a, b) =>
-    new Date(b.createdAt).getTime() -
-    new Date(a.createdAt).getTime()
-);
+    const latestNewsByUploadDate = [...newsPosts].sort(
+      (a, b) =>
+        new Date(b.createdAt).getTime() -
+        new Date(a.createdAt).getTime()
+    );
 
-return {
-  news: newsPosts,
-  articles: articlePosts,
-  latest: latestNewsByUploadDate,
-  moreArticles: articlePosts.slice(3, 7),
-  daily: insight.slice(0, 4),
-  blogs: blog.slice(0, 3),
-  press: press.slice(0, 3),
-  interviews: interviews.slice(0, 3),
-};
+    return {
+      news: newsPosts,
+      articles: articlePosts,
+      latest: latestNewsByUploadDate,
+      moreArticles: articlePosts.slice(3, 7),
+      daily: insight.slice(0, 4),
+      blogs: blog.slice(0, 3),
+      press: press.slice(0, 3),
+      interviews: interviews.slice(0, 3),
+    };
   }, [posts]);
 
   const featured = groups.news[0];
@@ -383,10 +384,35 @@ return {
             <div className="h-[460px] animate-pulse bg-[#E5F7F5]" />
           </div>
         ) : featured ? (
-          <section className="grid min-w-0 gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(300px,0.95fr)]">
-            <div className="min-w-0">
-              <article className="group grid min-w-0 overflow-hidden border border-[#DCEAE8] bg-white shadow-sm md:grid-cols-2">
-                <Link
+          <section className="grid min-w-0 items-start gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(300px,0.95fr)]">
+           
+           <div className="min-w-0">
+
+  {/* Featured News Heading */}
+  <div className="mb-5 flex items-center justify-between gap-3 border-b border-[#D5F1EE] pb-4">
+    <div>
+      <h2 className="text-2xl font-extrabold text-[#061C4A]">
+        Featured News
+      </h2>
+
+      <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.16em] text-[#8193A3]">
+        Top Technology & Business Stories
+      </p>
+
+      <span className="mt-3 block h-[3px] w-12 rounded-full bg-[#0BC6B5]" />
+    </div>
+
+    <Link
+      href="/news"
+      className="rounded-sm bg-[#07547A] px-4 py-3 text-xs font-extrabold text-white transition-colors hover:bg-[#13A29D]"
+    >
+      VIEW ALL
+    </Link>
+  </div>
+
+  {/* Existing Featured News Card */}
+  <article className="group grid min-w-0 overflow-hidden border border-[#D5F1EE] bg-white shadow-sm md:grid-cols-2">
+           <Link
                   href={`/news/${featured.slug}`}
                   className="block min-h-[270px] md:min-h-[430px]"
                 >
@@ -399,9 +425,9 @@ return {
                 <div className="flex min-w-0 flex-col justify-center p-6 md:p-9 lg:p-11">
                   <Link
                     href={`/news?category=${encodeURIComponent(featured.category)}`}
-                    className="mb-5 inline-flex w-fit items-center gap-2 text-sm font-bold text-[#13A29D] transition-colors hover:text-[#061C4A]"
+                    className="mb-5 inline-flex w-fit items-center gap-2 text-sm font-bold text-[#13A29D] transition-colors hover:text-[#07547A]"
                   >
-                    <span className="grid h-9 w-9 place-items-center rounded-sm bg-[#E5F7F5] text-[#13A29D]">
+                    <span className="grid h-9 w-9 place-items-center rounded-sm bg-[#E5F7F5] text-[#07547A]">
                       ▤
                     </span>
                     {categoryName(featured.category)}
@@ -413,96 +439,94 @@ return {
                     </h1>
                   </Link>
 
-                  <p className="mt-5 line-clamp-3 text-base leading-7 text-slate-600">
+                  <p className="mt-5 line-clamp-3 text-base leading-7 text-[#52677B]">
                     {excerpt(featured, 190)}
                   </p>
 
-                  <p className="mt-8 text-sm text-slate-500">
+                  <p className="mt-8 text-sm text-[#52677B]">
                     By {featured.author || "Admin"}
-                    <span className="mx-2 text-slate-300">|</span>
+                    <span className="mx-2 text-[#B8C9D0]">|</span>
                     {dateLabel(featured.publishedAt || featured.createdAt)}
                   </p>
 
                   <Link
                     href={`/news/${featured.slug}`}
-                    className="mt-6 inline-flex w-fit items-center gap-2 text-sm font-extrabold uppercase tracking-wide text-[#13A29D] transition-colors hover:text-[#061C4A]"
+                    className="mt-6 inline-flex w-fit items-center gap-2 text-sm font-extrabold uppercase tracking-wide text-[#07547A] transition-colors hover:text-[#13A29D]"
                   >
                     Read Full Story <span>→</span>
                   </Link>
                 </div>
               </article>
 
-             
-<div className="mt-16">
-  <SectionTitle
-    title="More Latest News"
-    subtitle="The latest updates from across technology and business"
-  />
+              <div className="mt-16">
+                <SectionTitle
+                  title="More Latest News"
+                  subtitle="The latest updates from across technology and business"
+                />
 
-  {groups.latest.length > 0 ? (
-    <div className="news-marquee overflow-hidden">
-      <div className="news-marquee-track flex w-max gap-7">
-{[...groups.latest, ...groups.latest].map(
-  (post, index) => (
-    <div
-      key={`${post.id}-${index}`}
-      className="w-[280px] shrink-0 sm:w-[320px]"
-      aria-hidden={index >= groups.latest.length}
-    >
-      <ArticleCard post={post} />
-    </div>
-  )
-)}
-      </div>
-    </div>
-  ) : (
-    <p className="py-8 text-sm text-slate-500">
-      No news available yet.
-    </p>
-  )}
-</div>
-
+                {groups.latest.length > 0 ? (
+                  <div className="news-marquee overflow-hidden">
+                    <div className="news-marquee-track flex w-max gap-7">
+                      {[...groups.latest, ...groups.latest].map(
+                        (post, index) => (
+                          <div
+                            key={`${post.id}-${index}`}
+                            className="w-[280px] shrink-0 sm:w-[320px]"
+                            aria-hidden={index >= groups.latest.length}
+                          >
+                            <ArticleCard post={post} />
+                          </div>
+                        )
+                      )}
+                    </div>
+                  </div>
+                ) : (
+                  <p className="py-8 text-sm text-[#52677B]">
+                    No news available yet.
+                  </p>
+                )}
+              </div>
             </div>
 
-            <ResourceSidebar />
+            <div className="min-w-0 lg:sticky lg:top-24 lg:self-start lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:overscroll-contain">
+              <ResourceSidebar />
+            </div>
           </section>
         ) : (
-          <div className="border border-[#DCEAE8] bg-white px-6 py-16 text-center">
+          <div className="border border-[#D5F1EE] bg-white px-6 py-16 text-center">
             <h1 className="text-2xl font-bold text-[#061C4A]">
               Welcome to TheTechGossip
             </h1>
-            <p className="mt-2 text-slate-500">
+            <p className="mt-2 text-[#52677B]">
               The latest stories will appear here when published.
             </p>
           </div>
         )}
 
-       
-{!loading && (
-  <section className="mt-20">
-    <SectionTitle
-      title="Articles"
-      subtitle="Explainers, trends, stats & takeaways"
-      href="/articles"
-    />
+        {!loading && (
+          <section className="mt-20">
+            <SectionTitle
+              title="Articles"
+              subtitle="Explainers, trends, stats & takeaways"
+              href="/articles"
+            />
 
-    {groups.articles.length > 0 ? (
-      <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-4">
-        {groups.articles.slice(0, 4).map((post) => (
-          <ArticleCard
-            key={`article-${post.id}`}
-            post={post}
-          />
-        ))}
-      </div>
-    ) : (
-      <p className="py-8 text-sm text-slate-500">
-        No articles available yet.
-      </p>
-    )}
-  </section>
-)}
-
+            {groups.articles.length > 0 ? (
+              <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-4">
+                {groups.articles.slice(0, 4).map((post) => (
+                  <ArticleCard
+                    key={`article-${post.id}`}
+                    post={post}
+                  />
+                ))}
+              </div>
+            ) : (
+              <p className="py-8 text-sm text-[#52677B]">
+                No articles available yet.
+              </p>
+            )}
+          </section>
+        )}
       </div>
     </main>
   );

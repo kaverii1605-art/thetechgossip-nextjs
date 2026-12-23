@@ -7,7 +7,6 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Menu, Search, X } from "lucide-react";
 
-
 const menuGroups = [
   {
     title: "THETECHGOSSIP RADAR",
@@ -116,7 +115,6 @@ const menuGroups = [
   },
 ];
 
-
 const navigationLinks = [
   { label: "Home", href: "/" },
   { label: "News", href: "/news" },
@@ -156,18 +154,22 @@ export default function Navbar() {
     setDrawerOpen(false);
   }, [pathname]);
 
-  if (hideNavbar) {
-    return null;
-  }
+  if (hideNavbar) return null;
 
   return (
     <>
       {/* Main Navbar */}
       <header
         id="top"
-        className="sticky top-0 z-50 border-b border-[#DCEAE8] bg-white shadow-sm"
+        className="sticky top-0 z-50 border-b border-[#13A29D]/30 bg-[linear-gradient(110deg,_#061C4A_0%,_#07547A_55%,_#13A29D_100%)] shadow-lg shadow-[#061C4A]/10"
       >
-        <div className="mx-auto flex min-h-[88px] max-w-[1780px] items-center gap-5 px-4 md:px-7">
+        {/* Decorative gradient shading */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div className="absolute -right-20 -top-32 h-64 w-64 rounded-full bg-[#0BC6B5]/20 blur-3xl" />
+          <div className="absolute bottom-0 right-[10%] h-1 w-64 bg-gradient-to-r from-transparent via-[#0BC6B5]/50 to-transparent" />
+        </div>
+
+        <div className="relative mx-auto flex min-h-[88px] max-w-[1780px] items-center gap-5 px-4 md:px-7">
 
           {/* Hamburger */}
           <button
@@ -175,7 +177,7 @@ export default function Navbar() {
             onClick={() => setDrawerOpen(true)}
             aria-label="Open categories"
             aria-expanded={drawerOpen}
-            className="shrink-0 rounded-md p-1 text-[#061C4A] transition-colors hover:text-[#13A29D]"
+            className="shrink-0 rounded-lg p-2 text-white transition-all duration-300 hover:bg-white/10 hover:text-[#0BC6B5]"
           >
             <Menu size={32} strokeWidth={1.8} />
           </button>
@@ -187,7 +189,7 @@ export default function Navbar() {
             aria-label="TheTechGossip home"
           >
             <Image
-              src="/images/thetechgossip-logo.png"
+              src="/images/TheTechGossip Teal and White Logo-1.png"
               alt="TheTechGossip"
               width={380}
               height={80}
@@ -208,16 +210,14 @@ export default function Navbar() {
                   key={item.label}
                   href={item.href}
                   aria-current={isActive ? "page" : undefined}
-                  className={`relative whitespace-nowrap py-2 text-[15px] font-bold transition-colors duration-200 hover:text-[#13A29D] ${
-                    isActive
-                      ? "text-[#13A29D]"
-                      : "text-[#354052]"
+                  className={`relative whitespace-nowrap py-2 text-[15px] font-bold transition-colors duration-200 hover:text-[#0BC6B5] ${
+                    isActive ? "text-white" : "text-white/90"
                   }`}
                 >
                   {item.label}
 
                   {isActive && (
-                    <span className="absolute -bottom-[3px] left-0 h-[3px] w-full rounded-full bg-[#13A29D]" />
+                    <span className="absolute -bottom-[3px] left-0 h-[3px] w-full rounded-full bg-[#0BC6B5] shadow-[0_0_8px_#0BC6B5]" />
                   )}
                 </Link>
               );
@@ -225,13 +225,13 @@ export default function Navbar() {
           </nav>
 
           {/* Search */}
-          <Link
+          {/* <Link
             href="/news"
             aria-label="Search articles"
-            className="ml-auto shrink-0 rounded-md p-2 text-[#061C4A] transition-colors hover:bg-[#E5F7F5] hover:text-[#13A29D] xl:ml-5"
+            className="ml-auto shrink-0 rounded-lg p-2 text-white transition-all duration-300 hover:bg-white/10 hover:text-[#0BC6B5] xl:ml-5"
           >
-            <Search size={21} strokeWidth={1.8} />
-          </Link>
+            <Search size={22} strokeWidth={1.9} />
+          </Link> */}
         </div>
       </header>
 
@@ -249,7 +249,7 @@ export default function Navbar() {
           type="button"
           aria-label="Close categories"
           onClick={() => setDrawerOpen(false)}
-          className="absolute inset-0 h-full w-full cursor-default bg-[#061C4A]/60"
+          className="absolute inset-0 h-full w-full cursor-default bg-[#061C4A]/65 backdrop-blur-[3px]"
           tabIndex={drawerOpen ? 0 : -1}
         />
 
@@ -258,75 +258,74 @@ export default function Navbar() {
           aria-label="Categories menu"
           aria-modal="true"
           role="dialog"
-          className={`absolute left-0 top-0 flex h-full w-[min(300px,70vw)] flex-col bg-[#061C4A] shadow-2xl transition-transform duration-300 ease-in-out ${
+          className={`absolute left-0 top-0 flex h-full w-[min(320px,85vw)] flex-col overflow-hidden border-r border-[#13A29D]/30 bg-[#F5FAF9] shadow-2xl transition-transform duration-300 ease-in-out ${
             drawerOpen ? "translate-x-0" : "-translate-x-full"
           }`}
         >
           {/* Sidebar Header */}
-          <div className="flex min-h-[70px] shrink-0 items-center justify-between bg-[#13A29D] px-5">
-            <div>
-              <h2 className="text-[20px] font-extrabold tracking-[3px] text-white">
+          <div className="relative flex min-h-[76px] shrink-0 items-center justify-between overflow-hidden bg-[linear-gradient(110deg,_#061C4A_0%,_#07547A_55%,_#13A29D_100%)] px-5">
+            <div className="pointer-events-none absolute -right-8 -top-16 h-36 w-36 rounded-full bg-[#0BC6B5]/20 blur-2xl" />
+
+            <div className="relative">
+              <h2 className="text-[19px] font-extrabold tracking-[2px] text-white">
                 CATEGORIES
               </h2>
-              <span className="mt-1 block h-[2px] w-12 rounded-full bg-[#B9FFF5]" />
+              <span className="mt-2 block h-[3px] w-14 rounded-full bg-[#0BC6B5]" />
             </div>
 
             <button
               type="button"
               onClick={() => setDrawerOpen(false)}
               aria-label="Close menu"
-              className="rounded-md p-2 text-white transition hover:rotate-90 hover:bg-white/10"
+              className="relative rounded-lg p-2 text-white transition-all duration-300 hover:rotate-90 hover:bg-white/15 hover:text-[#0BC6B5]"
             >
-              <X size={30} strokeWidth={2} />
+              <X size={28} strokeWidth={2} />
             </button>
           </div>
 
           {/* Category List */}
-         
-{/* Category List */}
-<div className="flex-1 overflow-y-auto px-7 py-5 bg-[white]">
-  {menuGroups.map((group) => (
-    <section
-      key={group.title}
-      className="mb-7 border-b border-black/15 pb-5 last:border-0"
-    >
-      <h3 className="mb-4 text-[15px] font-extrabold leading-7 tracking-wide text-[black]">
-        {group.title}
-      </h3>
+          <div className="flex-1 overflow-y-auto bg-[#F5FAF9] px-5 py-6">
+            {menuGroups.map((group) => (
+              <section
+                key={group.title}
+                className="mb-7 border-b border-[#DCEAE8] pb-6 last:border-0"
+              >
+                <h3 className="mb-4 border-l-[4px] border-[#13A29D] pl-3 text-[14px] font-extrabold leading-6 tracking-wide text-[#061C4A]">
+                  {group.title}
+                </h3>
 
-      <div className="space-y-1">
-        {group.links.map((item, index) => {
-          const isActive = pathname === item.href;
+                <div className="space-y-1">
+                  {group.links.map((item, index) => {
+                    const isActive = pathname === item.href;
 
-          return (
-            <Link
-              key={`${group.title}-${item.label}-${index}`}
-              href={item.href}
-              onClick={() => setDrawerOpen(false)}
-              className={`block rounded-md border-l-[3px] px-3 py-2.5 text-[14px] font-medium transition-all duration-200 ${
-                isActive
-                  ? "border-[#0BC6B5] bg-white/10 text-black"
-                  : "border-transparent text-[black] hover:border-[#0BC6B5] hover:bg-[#12345A] hover:text-white"
-              }`}
-            >
-              {item.label}
-            </Link>
-          );
-        })}
-      </div>
-    </section>
-  ))}
-</div>
-
+                    return (
+                      <Link
+                        key={`${group.title}-${item.label}-${index}`}
+                        href={item.href}
+                        onClick={() => setDrawerOpen(false)}
+                        className={`block rounded-md border-l-[3px] px-3 py-2.5 text-[13px] font-medium transition-all duration-200 ${
+                          isActive
+                            ? "border-[#13A29D] bg-[#DDF5F1] font-bold text-[#061C4A]"
+                            : "border-transparent text-[#263E5C] hover:border-[#0BC6B5] hover:bg-[#E4F7F4] hover:pl-4 hover:text-[#07547A]"
+                        }`}
+                      >
+                        {item.label}
+                      </Link>
+                    );
+                  })}
+                </div>
+              </section>
+            ))}
+          </div>
 
           {/* Drawer Footer */}
-          {/* <div className="shrink-0 border-t border-white/15 px-7 py-4">
-            <p className="text-xs font-medium tracking-wide text-[#A9C0D8]">
+          <div className="shrink-0 border-t border-[#DCEAE8] bg-white px-6 py-4">
+            <p className="text-xs font-semibold tracking-wide text-[#061C4A]/70">
               TheTechGossip
               <span className="mx-2 text-[#13A29D]">•</span>
               Business. Technology. Insights.
             </p>
-          </div> */}
+          </div>
         </aside>
       </div>
     </>
