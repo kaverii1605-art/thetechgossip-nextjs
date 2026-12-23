@@ -169,7 +169,7 @@ export default function Navbar() {
           <div className="absolute bottom-0 right-[10%] h-1 w-64 bg-gradient-to-r from-transparent via-[#0BC6B5]/50 to-transparent" />
         </div>
 
-        <div className="relative mx-auto flex min-h-[88px] max-w-[1780px] items-center gap-5 px-4 md:px-7">
+        <div className="relative mx-auto flex min-h-[10px] max-w-[1780px] items-center gap-5 px-4 md:px-7">
 
           {/* Hamburger */}
           <button
